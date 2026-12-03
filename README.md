@@ -104,7 +104,7 @@ Heatmaps are written for every image regardless of score, so an adjuster can see
 *where* a region looks edited even when the composite stays under threshold.
 
 ## Honest limitations (baseline)
-- **SynthID**: no public verifier API exists; detection is Google-proprietary.
+- **SynthID**: Google offers a manual checker (portal, Gemini app) but no API.
   The `watermark` slot reads C2PA/IPTC/EXIF provenance and *stubs* SynthID
   (returns `indeterminate` + explanation), wired to accept a real verifier later.
 - The CPU detectors are transparent heuristics, not trained SOTA models. The

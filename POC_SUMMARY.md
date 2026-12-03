@@ -217,8 +217,8 @@ step (serve the fast signals; keep the VLM async).
 ---
 
 ## 8. Honest limitations
-- **SynthID** invisible pixel watermark has no public verifier (Google-proprietary); the
-  slot verifies C2PA/IPTC provenance instead and is stubbed for a real verifier.
+- **SynthID** invisible pixel watermark: Google offers a manual checker (portal, Gemini app) but no API; the
+  slot verifies C2PA/IPTC provenance instead and is stubbed for a programmatic check.
 - CPU heuristics are transparent baselines, not SOTA; the point of the slot design is to
   swap trained models in per functionality.
 - Thresholds are first-pass, calibrated on 42 synthetic samples — recalibrate against

@@ -31,7 +31,7 @@ STAGES = [
      "options": [_opt("exif_rules", "EXIF rules (date vs claim, editing software, stripped)"),
                  _opt("exif_full", "EXIF rules + C2PA / IPTC provenance"),
                  _opt("synthid", "Google SynthID detector", False,
-                      "Google-proprietary; no public verifier API. Drop-in when access is granted.")],
+                      "Google offers a manual checker (SynthID Detector portal, Gemini app) but no API, so it cannot be called automatically. Sending claim photos to Google would need a privacy review.")],
      "params": {"max_photo_age_days": 30, "missing_metadata": "amber"}},
     {"id": "s2", "num": 2, "name": "Reuse & shallowfake", "question": "Has this photo been seen before?",
      "path": "sync (internal) / async (web)", "budget": "1–3 s / 10–60 s", "mode": "single",

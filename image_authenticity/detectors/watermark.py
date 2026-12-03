@@ -7,10 +7,12 @@ Reads whatever verifiable provenance signals the file carries:
 - EXIF: camera make/model/software. Missing EXIF + "edited with Photoshop"
   software tags are weak corroborating signals.
 - SynthID: Google's invisible watermark in Gemini/Imagen output. IMPORTANT --
-  there is NO public verifier API for SynthID; detection is Google-proprietary.
+  Google lets people check an image by hand (SynthID Detector portal, Gemini app,
+  Search, Chrome) but documents no API or SDK, so software cannot call it.
   This slot therefore returns `indeterminate` and documents the gap honestly.
-  It is wired as a swappable slot so a real SynthID verifier drops in the moment
-  access is granted, without touching the pipeline.
+  It is wired as a swappable slot so a programmatic SynthID check drops in the
+  moment one exists and a privacy review allows sending claim photos to Google,
+  without touching the pipeline.
 """
 from __future__ import annotations
 
@@ -42,13 +44,14 @@ def _find_c2pa(image_bytes: bytes) -> bool:
 def _find_ai_provenance(image_bytes: bytes) -> bool:
     # IPTC DigitalSourceType = trainedAlgorithmicMedia is the standardized
     # "this is AI-generated" tag embedded by Gemini/Imagen (and others). This
-    # is a verifiable provenance signal, distinct from the invisible SynthID
-    # pixel watermark (which has no public verifier).
+    # is a provenance signal, distinct from the invisible SynthID pixel
+    # watermark (which Google lets people check by hand but offers no API for).
+    # The tag NAME alone is not evidence: DigitalSourceType is also used for other
+    # origins, such as ordinary camera capture. Only the AI VALUES count.
     s = _scan(image_bytes)
     return any(n in s for n in (
         b"trainedalgorithmicmedia",
         b"compositewithtrainedalgorithmicmedia",
-        b"digitalsourcetype",
     ))
 
 
@@ -93,10 +96,10 @@ class C2PASynthIDDetector(Detector):
                 "has_camera_exif": has_camera,
                 "synthid": "indeterminate",
                 "synthid_note": (
-                    "SynthID invisible pixel watermark has no public verifier API; "
-                    "detection is Google-proprietary. This slot verifies the "
-                    "embedded C2PA/IPTC provenance instead, and is stubbed to swap "
-                    "in a real SynthID verifier when access is granted."
+                    "Google offers a manual SynthID checker (portal, Gemini app) but no API, "
+                    "so this slot cannot call it. It reads the embedded C2PA/IPTC provenance "
+                    "instead, and is stubbed to swap in a programmatic SynthID check if one "
+                    "becomes available."
                 ),
             }
 

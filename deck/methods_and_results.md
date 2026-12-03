@@ -43,8 +43,8 @@ Every claim passes through the same eight steps. Each step has several interchan
 | Method | What it does | Type | References | Status | What we measured |
 |---|---|---|---|---|---|
 | **EXIF rules** | Camera date and device against the claim, editing-software tags, stripped metadata. | Rules | [EXIF](https://www.loc.gov/preservation/digital/formats/fdd/fdd000146.shtml) | In app, default | Flagged all 4 metadata-test claims (future date, old photo) |
-| **C2PA and IPTC provenance** | Reads signed content credentials and AI-source tags such as trainedAlgorithmicMedia. | Provenance | [C2PA spec](https://spec.c2pa.org/specifications/specifications/2.2/specs/ContentCredentials.html); [IPTC DigitalSourceType](https://cv.iptc.org/newscodes/digitalsourcetype/) | In app, default | Proves origin only when present. Test set has 7 AI claims with the tag intact and 6 with it stripped |
-| **SynthID detector** | Google's invisible watermark check for Google-made images. | Watermark | In-house | Not connected | No public verifier. Not available |
+| **C2PA and IPTC provenance** | Reads signed content credentials and AI-source tags such as trainedAlgorithmicMedia. | Provenance | [C2PA spec](https://spec.c2pa.org/specifications/specifications/2.2/specs/ContentCredentials.html); [IPTC DigitalSourceType](https://cv.iptc.org/newscodes/digitalsourcetype/) | In app, default | Reads the AI tag and the C2PA marker only when present; a signature is not verified. Forwarding, re-saving or a screenshot removes them: 7 of 13 AI claims kept theirs, 6 lost them |
+| **SynthID detector** | Google's invisible watermark check for Google-made images. | Watermark | In-house | Not connected | Google offers only a manual checker (portal, Gemini app), no API, so it cannot run automatically |
 
 ### Step 2. Seen before?
 
