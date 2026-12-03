@@ -20,7 +20,9 @@ with t1:
     cfg = copy.deepcopy(ui.get_cfg("a"))
     p6, p1 = cfg["s6"]["params"], cfg["s1"]["params"]
     c = st.columns(4)
-    review = c[0].slider("Review threshold (confidence)", 0.0, 1.0, float(p6["review"]), 0.05)
+    review = c[0].slider("Review threshold (confidence)", 0.0, 1.0, float(p6["review"]), 0.05,
+                         help="Has no effect above 0. Confidence only counts checks that fired, so any claim with a fired check is "
+                              "already sent for a look. At exactly 0, every claim is sent. Use the investigator threshold to change results.")
     fraud = c[1].slider("Investigator threshold (confidence)", 0.0, 1.0, float(p6["fraud"]), 0.05)
     mm = c[2].selectbox("Missing metadata →", ["amber", "info"], index=["amber", "info"].index(p1["missing_metadata"]),
                         help="No settled rule for screenshot vs deliberately stripped EXIF; 'info' stops routing on it.")
