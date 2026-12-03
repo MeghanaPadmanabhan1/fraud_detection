@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2000 1114" width="2000" height="1114" role="img" aria-labelledby="t d">
+<title id="t">Fraud Defence Workbench on Databricks</title><desc id="d">Claim data and uploads are ingested with Auto Loader into a Lakeflow bronze, silver and gold pipeline. A detection engine, two Model Serving endpoints and Foundation Model APIs add verdicts that flow back into gold. Gold feeds Lakebase, Genie and SQL for the Databricks App used by investigators and managers. Reviewer decisions feed back. Unity Catalog governs everything.</desc>
+<defs><filter id="sh" x="-10%" y="-10%" width="120%" height="125%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-opacity="0.16"/></filter></defs>
+<rect width="2000" height="1114" fill="#FAF8F5"/>
+<text x="36" y="118.0" font-family="Helvetica, Arial, sans-serif" font-size="80" font-weight="400" fill="#1F3B4D" text-anchor="start">Fraud Defence Workbench on Databricks</text>
+<rect x="33" y="160" width="300" height="915" rx="26" fill="#FAF8F5" stroke="#3F5F70" stroke-width="2"/>
+<text x="183.0" y="206.0" font-family="Helvetica, Arial, sans-serif" font-size="31" font-weight="500" fill="#2B7D6D" text-anchor="middle">Claims +</text>
+<text x="183.0" y="245.7" font-family="Helvetica, Arial, sans-serif" font-size="31" font-weight="500" fill="#2B7D6D" text-anchor="middle">Uploads</text>
+<rect x="95" y="262" width="64" height="64" fill="#3C3AA6"/>
+<text x="127.0" y="299.0" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">JSON</text>
+<rect x="206" y="262" width="64" height="64" fill="#3F8F55"/>
+<text x="238.0" y="299.0" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">IMAGE</text>
+<text x="183" y="370.0" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#1F3B4D" text-anchor="middle">Claim feed (JSON batches),</text>
+<text x="183" y="390.5" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#1F3B4D" text-anchor="middle">photos and receipts</text>
+<rect x="150" y="400" width="64" height="64" fill="#6A3FB0"/>
+<text x="182.0" y="437.0" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">UPLOAD</text>
+<text x="183" y="492.0" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#1F3B4D" text-anchor="middle">Investigator uploads in the app</text>
+<text x="183" y="512.5" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#1F3B4D" text-anchor="middle">(checked, not stored)</text>
+<rect x="40" y="583" width="300" height="450" fill="none" stroke="#555" stroke-width="2"/>
+<text x="190" y="612.0" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#1F3B4D" text-anchor="middle">Claim record</text>
+<text x="190" y="655.0" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="400" fill="#1F3B4D" text-anchor="middle">Claimant</text>
+<text x="190" y="697.0" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="400" fill="#1F3B4D" text-anchor="middle">Device claimed</text>
+<text x="190" y="739.0" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="400" fill="#1F3B4D" text-anchor="middle">Damage described</text>
+<text x="190" y="781.0" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="400" fill="#1F3B4D" text-anchor="middle">Claim value</text>
+<text x="190" y="823.0" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="400" fill="#1F3B4D" text-anchor="middle">Incident and purchase dates</text>
+<text x="190" y="865.0" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="400" fill="#1F3B4D" text-anchor="middle">Channel</text>
+<text x="190" y="907.0" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="400" fill="#1F3B4D" text-anchor="middle">Photo</text>
+<text x="190" y="949.0" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="400" fill="#1F3B4D" text-anchor="middle">Receipt</text>
+<path d="M 355.5 414.0 L 372.5 436 L 355.5 458.0" fill="none" stroke="#52707F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 355.5 654.0 L 372.5 676 L 355.5 698.0" fill="none" stroke="#52707F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="397" y="160" width="1283" height="915" rx="30" fill="none" stroke="#4F7C86" stroke-width="4" stroke-dasharray="2 13" stroke-linecap="round"/>
+<text x="432" y="214.0" font-family="Helvetica, Arial, sans-serif" font-size="38" font-weight="700" fill="#1F3B4D" text-anchor="start">databricks</text>
+<rect x="414" y="325" width="237" height="462" rx="26" fill="#FAF8F5" stroke="#3F5F70" stroke-width="2"/>
+<text x="532.5" y="368.0" font-family="Helvetica, Arial, sans-serif" font-size="31" font-weight="500" fill="#2B7D6D" text-anchor="middle">Ingestion</text>
+<rect x="441" y="410" width="181" height="47" fill="#2A4B5C"/>
+<text x="531.5" y="440.5" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="700" fill="#fff" text-anchor="middle">INGEST</text>
+<rect x="450" y="490" width="163" height="62" fill="#6C8CA0"/>
+<text x="531.5" y="516.1" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#fff" text-anchor="middle">UC VOLUME</text>
+<text x="531.5" y="537.9" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#fff" text-anchor="middle">claims_media</text>
+<rect x="450" y="574" width="163" height="54" fill="#6C8CA0"/>
+<text x="531.5" y="607.0" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#fff" text-anchor="middle">AUTO LOADER</text>
+<rect x="450" y="650" width="163" height="62" fill="#6C8CA0"/>
+<text x="531.5" y="676.1" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#fff" text-anchor="middle">UPLOAD</text>
+<text x="531.5" y="697.9" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#fff" text-anchor="middle">CHECKS</text>
+<path d="M 671.5 654.0 L 688.5 676 L 671.5 698.0" fill="none" stroke="#52707F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="711" y="187" width="670" height="260" rx="26" fill="#FAF8F5" stroke="#3F5F70" stroke-width="2"/>
+<text x="1046.0" y="232.0" font-family="Helvetica, Arial, sans-serif" font-size="31" font-weight="500" fill="#2B7D6D" text-anchor="middle">Machine Learning &amp; GenAI</text>
+<rect x="734" y="252" width="181" height="169" fill="#fff" stroke="none" filter="url(#sh)"/>
+<rect x="734" y="252" width="181" height="44" fill="#2A4B5C"/>
+<text x="824.5" y="279.0" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">DETECTION ENGINE</text>
+<text x="824.5" y="343.0" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#1F3B4D" text-anchor="middle">8 stages, 5 checks</text>
+<text x="824.5" y="363.5" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#1F3B4D" text-anchor="middle">Rules decide</text>
+<text x="824.5" y="384.0" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#1F3B4D" text-anchor="middle">Reason for every call</text>
+<rect x="956" y="252" width="181" height="169" fill="#fff" stroke="none" filter="url(#sh)"/>
+<rect x="956" y="252" width="181" height="44" fill="#2A4B5C"/>
+<text x="1046.5" y="279.0" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">MODEL SERVING</text>
+<text x="1046.5" y="343.0" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#1F3B4D" text-anchor="middle">SSCD copy detection</text>
+<text x="1046.5" y="363.5" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#1F3B4D" text-anchor="middle">CLIP AI-image hint</text>
+<text x="1046.5" y="384.0" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#1F3B4D" text-anchor="middle">Always-on endpoints</text>
+<rect x="1177" y="252" width="181" height="169" fill="#fff" stroke="none" filter="url(#sh)"/>
+<rect x="1177" y="252" width="181" height="44" fill="#2A4B5C"/>
+<text x="1267.5" y="279.0" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">FOUNDATION MODELS</text>
+<text x="1267.5" y="343.0" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#1F3B4D" text-anchor="middle">Llama 4, Claude,</text>
+<text x="1267.5" y="363.5" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#1F3B4D" text-anchor="middle">Gemini, GPT-5</text>
+<text x="1267.5" y="384.0" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#1F3B4D" text-anchor="middle">Scene + receipt reading</text>
+<path d="M 927.5 313.0 L 944.5 335 L 927.5 357.0" fill="none" stroke="#52707F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1148.5 313.0 L 1165.5 335 L 1148.5 357.0" fill="none" stroke="#52707F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1018.0 500.5 L 1040 483.5 L 1062.0 500.5" fill="none" stroke="#52707F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1245.0 483.5 L 1267 500.5 L 1289.0 483.5" fill="none" stroke="#52707F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1040" y="523.0" font-family="Helvetica, Arial, sans-serif" font-size="1" font-weight="400" fill="#1F3B4D" text-anchor="middle"></text>
+<text x="1008" y="498.0" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#52707F" text-anchor="end">claims + photos</text>
+<text x="1302" y="498.0" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#52707F" text-anchor="start">verdicts back to Gold</text>
+<rect x="708" y="525" width="670" height="260" rx="26" fill="#FAF8F5" stroke="#3F5F70" stroke-width="2"/>
+<text x="1043.0" y="570.0" font-family="Helvetica, Arial, sans-serif" font-size="31" font-weight="500" fill="#2B7D6D" text-anchor="middle">Data Engineering (Lakeflow)</text>
+<rect x="730" y="597" width="181" height="162" fill="#fff" stroke="none" filter="url(#sh)"/>
+<rect x="730" y="597" width="181" height="44" fill="#D0873A"/>
+<rect x="730" y="597" width="44" height="44" fill="rgba(0,0,0,0.18)"/>
+<path d="M 741.0 629.0 L 752.0 608.0 L 763.0 629.0 L 757.0 629.0 L 752.0 619.0 L 747.0 629.0 Z" fill="#fff"/>
+<text x="842.5" y="626.0" font-family="Helvetica, Arial, sans-serif" font-size="21" font-weight="700" fill="#1d1d1d" text-anchor="middle">BRONZE</text>
+<text x="820.5" y="694.8" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#1F3B4D" text-anchor="middle">Raw claims and</text>
+<text x="820.5" y="715.2" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#1F3B4D" text-anchor="middle">photo file list</text>
+<rect x="952" y="597" width="181" height="162" fill="#fff" stroke="none" filter="url(#sh)"/>
+<rect x="952" y="597" width="181" height="44" fill="#C9C9C9"/>
+<rect x="952" y="597" width="44" height="44" fill="rgba(0,0,0,0.18)"/>
+<path d="M 963.0 629.0 L 974.0 608.0 L 985.0 629.0 L 979.0 629.0 L 974.0 619.0 L 969.0 629.0 Z" fill="#fff"/>
+<text x="1064.5" y="626.0" font-family="Helvetica, Arial, sans-serif" font-size="21" font-weight="700" fill="#1d1d1d" text-anchor="middle">SILVER</text>
+<text x="1042.5" y="694.8" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#1F3B4D" text-anchor="middle">Typed, de-duplicated,</text>
+<text x="1042.5" y="715.2" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#1F3B4D" text-anchor="middle">quality rules</text>
+<rect x="1176" y="597" width="181" height="162" fill="#fff" stroke="none" filter="url(#sh)"/>
+<rect x="1176" y="597" width="181" height="44" fill="#F0B83C"/>
+<rect x="1176" y="597" width="44" height="44" fill="rgba(0,0,0,0.18)"/>
+<path d="M 1187.0 629.0 L 1198.0 608.0 L 1209.0 629.0 L 1203.0 629.0 L 1198.0 619.0 L 1193.0 629.0 Z" fill="#fff"/>
+<text x="1288.5" y="626.0" font-family="Helvetica, Arial, sans-serif" font-size="21" font-weight="700" fill="#1d1d1d" text-anchor="middle">GOLD</text>
+<text x="1266.5" y="694.8" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#1F3B4D" text-anchor="middle">Decisions, summary,</text>
+<text x="1266.5" y="715.2" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#1F3B4D" text-anchor="middle">review queue</text>
+<path d="M 922.5 656.0 L 939.5 678 L 922.5 700.0" fill="none" stroke="#52707F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1146.5 656.0 L 1163.5 678 L 1146.5 700.0" fill="none" stroke="#52707F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1396.5 656.0 L 1413.5 678 L 1396.5 700.0" fill="none" stroke="#52707F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1432" y="524" width="228" height="262" rx="26" fill="#FAF8F5" stroke="#3F5F70" stroke-width="2"/>
+<text x="1546.0" y="568.0" font-family="Helvetica, Arial, sans-serif" font-size="30" font-weight="500" fill="#2B7D6D" text-anchor="middle">Serving</text>
+<rect x="1452" y="590" width="188" height="50" fill="#6C8CA0"/>
+<text x="1546.0" y="621.0" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#fff" text-anchor="middle">LAKEBASE</text>
+<rect x="1452" y="654" width="188" height="50" fill="#6C8CA0"/>
+<text x="1546.0" y="685.0" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#fff" text-anchor="middle">GENIE</text>
+<rect x="1452" y="718" width="188" height="50" fill="#6C8CA0"/>
+<text x="1546.0" y="749.0" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#fff" text-anchor="middle">DATABRICKS SQL</text>
+<path d="M 1400 270 L 1690 270" stroke="#4F7C86" stroke-width="4" stroke-dasharray="2 13" stroke-linecap="round" fill="none"/>
+<path d="M 1546 270 L 1546 515" stroke="#4F7C86" stroke-width="4" stroke-dasharray="2 13" stroke-linecap="round" fill="none"/>
+<text x="1470" y="255.0" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#52707F" text-anchor="middle">live calls</text>
+<rect x="414" y="808" width="1246" height="250" rx="26" fill="#FAF8F5" stroke="#3F5F70" stroke-width="2"/>
+<text x="1037.0" y="860.0" font-family="Helvetica, Arial, sans-serif" font-size="30" font-weight="500" fill="#2B7D6D" text-anchor="middle">Lakehouse Platform</text>
+<rect x="440" y="891" width="224" height="148" fill="#fff" filter="url(#sh)"/>
+<rect x="440" y="891" width="224" height="46" fill="#2A4B5C"/>
+<text x="552.0" y="921.0" font-family="Helvetica, Arial, sans-serif" font-size="19" font-weight="700" fill="#fff" text-anchor="middle">GOVERNANCE</text>
+<rect x="456" y="957" width="192" height="62" fill="#6C8CA0"/>
+<text x="552.0" y="983.1" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#fff" text-anchor="middle">UNITY</text>
+<text x="552.0" y="1004.9" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#fff" text-anchor="middle">CATALOG</text>
+<rect x="682" y="891" width="224" height="148" fill="#fff" filter="url(#sh)"/>
+<rect x="682" y="891" width="224" height="46" fill="#2A4B5C"/>
+<text x="794.0" y="921.0" font-family="Helvetica, Arial, sans-serif" font-size="19" font-weight="700" fill="#fff" text-anchor="middle">ORCHESTRATION</text>
+<rect x="698" y="957" width="192" height="62" fill="#6C8CA0"/>
+<text x="794.0" y="983.1" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#fff" text-anchor="middle">LAKEFLOW</text>
+<text x="794.0" y="1004.9" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#fff" text-anchor="middle">PIPELINES</text>
+<rect x="924" y="891" width="224" height="148" fill="#fff" filter="url(#sh)"/>
+<rect x="924" y="891" width="224" height="46" fill="#2A4B5C"/>
+<text x="1036.0" y="921.0" font-family="Helvetica, Arial, sans-serif" font-size="19" font-weight="700" fill="#fff" text-anchor="middle">SOURCE CONTROL</text>
+<rect x="940" y="957" width="192" height="62" fill="#6C8CA0"/>
+<text x="1036.0" y="994.0" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#fff" text-anchor="middle">GITHUB</text>
+<rect x="1166" y="891" width="224" height="148" fill="#fff" filter="url(#sh)"/>
+<rect x="1166" y="891" width="224" height="46" fill="#2A4B5C"/>
+<text x="1278.0" y="921.0" font-family="Helvetica, Arial, sans-serif" font-size="19" font-weight="700" fill="#fff" text-anchor="middle">OBSERVABILITY</text>
+<rect x="1182" y="957" width="192" height="62" fill="#6C8CA0"/>
+<text x="1278.0" y="983.1" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#fff" text-anchor="middle">AUDIT +</text>
+<text x="1278.0" y="1004.9" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#fff" text-anchor="middle">EVENT LOGS</text>
+<rect x="1408" y="891" width="224" height="148" fill="#fff" filter="url(#sh)"/>
+<rect x="1408" y="891" width="224" height="46" fill="#2A4B5C"/>
+<text x="1520.0" y="921.0" font-family="Helvetica, Arial, sans-serif" font-size="19" font-weight="700" fill="#fff" text-anchor="middle">SECURITY</text>
+<rect x="1424" y="957" width="192" height="62" fill="#6C8CA0"/>
+<text x="1520.0" y="983.1" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#fff" text-anchor="middle">SSO + LEAST</text>
+<text x="1520.0" y="1004.9" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#fff" text-anchor="middle">PRIVILEGE</text>
+<rect x="1732" y="187" width="229" height="160" rx="26" fill="#FAF8F5" stroke="#3F5F70" stroke-width="2"/>
+<text x="1846.5" y="231.0" font-family="Helvetica, Arial, sans-serif" font-size="30" font-weight="500" fill="#2B7D6D" text-anchor="middle">Databricks</text>
+<text x="1846.5" y="269.4" font-family="Helvetica, Arial, sans-serif" font-size="30" font-weight="500" fill="#2B7D6D" text-anchor="middle">App</text>
+<rect x="1732" y="378" width="229" height="287" rx="26" fill="#FAF8F5" stroke="#3F5F70" stroke-width="2"/>
+<text x="1846.5" y="422.0" font-family="Helvetica, Arial, sans-serif" font-size="30" font-weight="500" fill="#2B7D6D" text-anchor="middle">Users</text>
+<rect x="1732" y="698" width="229" height="221" rx="26" fill="#FAF8F5" stroke="#3F5F70" stroke-width="2"/>
+<text x="1846.5" y="742.0" font-family="Helvetica, Arial, sans-serif" font-size="30" font-weight="500" fill="#2B7D6D" text-anchor="middle">Human</text>
+<text x="1846.5" y="780.4" font-family="Helvetica, Arial, sans-serif" font-size="30" font-weight="500" fill="#2B7D6D" text-anchor="middle">Review</text>
+<text x="1846" y="304.0" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#1F3B4D" text-anchor="middle">Inspect, upload,</text>
+<text x="1846" y="324.5" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#1F3B4D" text-anchor="middle">review, ask the data</text>
+<rect x="1752" y="452" width="189" height="52" fill="#6C8CA0"/>
+<text x="1846.5" y="484.0" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#fff" text-anchor="middle">Claims investigators</text>
+<rect x="1752" y="522" width="189" height="52" fill="#6C8CA0"/>
+<text x="1846.5" y="554.0" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#fff" text-anchor="middle">Claims managers</text>
+<text x="1846" y="618.0" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#52707F" text-anchor="middle">Single sign-on</text>
+<text x="1846" y="814.0" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#1F3B4D" text-anchor="middle">Decision saved to</text>
+<text x="1846" y="834.5" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#1F3B4D" text-anchor="middle">Lakebase and Delta,</text>
+<text x="1846" y="855.0" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#1F3B4D" text-anchor="middle">then used to tune</text>
+<text x="1846" y="875.4" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#1F3B4D" text-anchor="middle">the checks</text>
+<path d="M 1698.5 248.0 L 1715.5 270 L 1698.5 292.0" fill="none" stroke="#52707F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1698.5 563.0 L 1715.5 585 L 1698.5 607.0" fill="none" stroke="#52707F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1698.5 711.0 L 1715.5 733 L 1698.5 755.0" fill="none" stroke="#52707F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="36" y="1100.0" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#6b7280" text-anchor="start">Test data is synthetic: 66 claims built from public photos and made-up records. Unity Catalog governs every table, volume and model.</text>
+</svg>
