@@ -72,7 +72,7 @@ STAGES = [
         _opt("ela_uniformity", "ELA uniformity (whole-image)"),
         _opt("clipdet", "CLIP-based AI-image detector (Cozzolino et al., CVPRW 2024)", True,
              "Advisory hint. A frozen CLIP backbone with a linear head, served from a Model Serving endpoint. "
-             "Held-out set: 0.79 AUC, flags about 3 in 10 AI images and none of the real photos. On our 66 claims it flags none "
+             "Against 53 real device photos: 0.66 AUC (0.56 on Gemini images). It flags about 3 in 10 AI images and 4 of 53 real photos. On our 66 claims it flags none "
              "of the genuine ones and none of the Gemini-made ones, so it changes no verdicts there."),
         _opt("trufor", "TruFor localizer (anomaly mask)", False,
              "Not used: the authors' licence limits it to informational and nonprofit purposes."),

@@ -17,9 +17,12 @@ Same 84 held-out images (52 AI-made, 32 real) that we scored earlier with the au
 Per-image scores: `clip_detector_held_out_served_vs_laptop.json`.
 
 ## 2. Held-out performance, at the authors' operating point (LLR above 0)
+**Correction.** The first version of this test compared the 52 AI images with 32 real photos that were mostly scenery (29 were photos *taken with* phones, not photos *of* devices; only 3 were devices). Most of the AI images were device-damage scenes, so the comparison partly measured subject matter. Against that set the detector scored AUC 0.794 and flagged 0 of 32 real photos. Those figures flattered it.
+
+The corrected test uses 53 real photos of phones and electronics (see `11_ai_detection_matched_real_devices.md`):
 - AI images flagged: **15 of 52** (29%)
-- Real photos flagged: **0 of 32**
-- AUC (ranking quality, 0.5 is a coin flip): **0.794**
+- Real photos flagged: **4 of 53**
+- AUC (ranking quality, 0.5 is a coin flip): **0.66** overall, **0.56** on the 30 Gemini images, **0.80** on the 22 images from other generators
 
 ## 3. On the 66 claims the app uses
 Flagged means LLR above 0. Per-claim scores: `clip_detector_gold_claims_llr.json`.

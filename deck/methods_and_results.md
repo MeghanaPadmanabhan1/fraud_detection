@@ -64,13 +64,13 @@ Every claim passes through the same eight steps. Each step has several interchan
 
 | Method | What it does | Type | References | Status | What we measured |
 |---|---|---|---|---|---|
-| **Error Level Analysis (ELA)** | Re-saves the photo and shows where the error differs from the rest. | Classical | [ELA (Krawetz 2007)](https://www.hackerfactor.com/papers/bh-usa-07-krawetz-wp.pdf) | In app, default | Weak. 0.41 AUC on AI images. Also fires on forwarded genuine photos |
-| **JPEG ghost** | Re-compresses at many qualities to find regions saved a different number of times. | Classical | [JPEG ghost (Farid 2009)](https://farid.berkeley.edu/downloads/publications/tifs09.pdf) | In app, default | Weak. 0.40 to 0.61 AUC on AI images depending on how the photo was shared |
+| **Error Level Analysis (ELA)** | Re-saves the photo and shows where the error differs from the rest. | Classical | [ELA (Krawetz 2007)](https://www.hackerfactor.com/papers/bh-usa-07-krawetz-wp.pdf) | In app, default | Weak. Real device photos score higher than AI images (0.24 AUC). Also fires on forwarded genuine photos |
+| **JPEG ghost** | Re-compresses at many qualities to find regions saved a different number of times. | Classical | [JPEG ghost (Farid 2009)](https://farid.berkeley.edu/downloads/publications/tifs09.pdf) | In app, default | Weak. 0.35 to 0.54 AUC on AI images against real device photos |
 | **Noise residual** | Checks that camera grain is consistent across the photo (a simplified PRNU idea). | Classical | [PRNU (Lukas 2006)](https://doi.org/10.1109/TIFS.2006.873602) | In app, option | Flags 32 to 58% of genuine photos at its production threshold. Not in the default setup |
 | **Copy-move (ORB)** | Matches points inside one photo to find a cloned region. | Classical | [ORB (Rublee 2011)](https://doi.org/10.1109/ICCV.2011.6126544); [Copy-move survey (Christlein 2012)](https://arxiv.org/abs/1208.3665) | In app, option | Dedicated copy-move checks score 0.64 to 0.74 AUC on cloned claims |
 | **Copy-move (SIFT)** | The same idea with a slower, more thorough point detector. | Classical | [SIFT (Lowe 2004)](https://www.cs.ubc.ca/~lowe/papers/ijcv04.pdf); [Copy-move survey (Christlein 2012)](https://arxiv.org/abs/1208.3665) | In app, option | As above. Slower |
 | **Screenshot and re-photo detector** | Looks for the traces of a screenshot or a photographed screen. | In-house | In-house | In app, option | 0.75 AUC on screen recaptures. Flagged 50% of them at its threshold, 0 false alarms |
-| **Resampling and upscale detector** | Finds the periodic pixel patterns left when an image is enlarged. | Classical | [Resampling (Popescu 2005)](https://farid.berkeley.edu/downloads/publications/sp05.pdf) | In app, default | 0.94 AUC on screen recaptures. Best single pixel check on the AI set (0.74 AUC) |
+| **Resampling and upscale detector** | Finds the periodic pixel patterns left when an image is enlarged. | Classical | [Resampling (Popescu 2005)](https://farid.berkeley.edu/downloads/publications/sp05.pdf) | In app, default | 0.94 AUC on screen recaptures. Not useful for AI images (0.37 to 0.44 AUC) |
 
 ### Step 4, in the app
 
@@ -79,9 +79,9 @@ Every claim passes through the same eight steps. Each step has several interchan
 | Method | What it does | Type | References | Status | What we measured |
 |---|---|---|---|---|---|
 | **Vision models (Llama 4 Maverick, Claude Sonnet 5, Gemini 3.1 Pro, GPT-5)** | A multimodal model reads the scene and reports what looks wrong, with a probability. | Gen AI | [Foundation Model APIs](https://docs.databricks.com/aws/en/machine-learning/foundation-models/); [Llama 4](https://www.llama.com/models/llama-4/); [Claude models](https://docs.anthropic.com/en/docs/about-claude/models); [Gemini models](https://ai.google.dev/gemini-api/docs/models); [OpenAI models](https://platform.openai.com/docs/models) | In app, default | AUC on AI-made test claims: Llama 4 0.82, GPT-5 0.80, Claude 0.65, Gemini 0.35. Default is Llama 4 |
-| **Spectral analysis (FFT, DCT)** | Measures the frequency pattern that image generators often leave. | Classical | [Up-convolution spectra (Durall 2020)](https://arxiv.org/abs/2003.01826); [Frequency analysis (Frank 2020)](https://arxiv.org/abs/2003.08685) | In app, option | 0.64 AUC on AI images in original files, near chance after sharing. Flagged none at its default threshold |
-| **ELA uniformity** | Flags suspiciously even re-save patterns across the whole image. | In-house | [ELA (Krawetz 2007)](https://www.hackerfactor.com/papers/bh-usa-07-krawetz-wp.pdf) | In app, option | 0.60 AUC. Flagged none at its default threshold |
-| **CLIP-based AI-image detector** | A frozen CLIP backbone with a single trained layer, from Cozzolino et al. Flags above a fixed score. | Learned | [CLIP detector paper (Cozzolino 2024)](https://openaccess.thecvf.com/content/CVPR2024W/WMF/html/Cozzolino_Raising_the_Bar_of_AI-generated_Image_Detection_with_CLIP_CVPRW_2024_paper.html); [CLIP detector code](https://github.com/grip-unina/ClipBased-SyntheticImageDetection) | In app, advisory | 0.79 AUC held-out. Flagged 15 of 52 AI images and 0 of 32 real photos. Flagged none of our 8 AI-generated claims |
+| **Spectral analysis (FFT, DCT)** | Measures the frequency pattern that image generators often leave. | Classical | [Up-convolution spectra (Durall 2020)](https://arxiv.org/abs/2003.01826); [Frequency analysis (Frank 2020)](https://arxiv.org/abs/2003.08685) | In app, option | 0.25 to 0.47 AUC against real device photos. Flagged none at its default threshold |
+| **ELA uniformity** | Flags suspiciously even re-save patterns across the whole image. | In-house | [ELA (Krawetz 2007)](https://www.hackerfactor.com/papers/bh-usa-07-krawetz-wp.pdf) | In app, option | 0.64 to 0.76 AUC against real device photos, the best pixel check for AI images but weak. Flagged none at its default threshold |
+| **CLIP-based AI-image detector** | A frozen CLIP backbone with a single trained layer, from Cozzolino et al. Flags above a fixed score. | Learned | [CLIP detector paper (Cozzolino 2024)](https://openaccess.thecvf.com/content/CVPR2024W/WMF/html/Cozzolino_Raising_the_Bar_of_AI-generated_Image_Detection_with_CLIP_CVPRW_2024_paper.html); [CLIP detector code](https://github.com/grip-unina/ClipBased-SyntheticImageDetection) | In app, advisory | 0.66 AUC against real device photos (0.56 on Gemini images). Flagged 15 of 52 AI images and 4 of 53 real photos. Flagged none of our 8 AI-generated claims |
 
 ### Step 4, tried, blocked or not yet run
 
@@ -89,7 +89,7 @@ Every claim passes through the same eight steps. Each step has several interchan
 
 | Method | What it does | Type | References | Status | What we measured |
 |---|---|---|---|---|---|
-| **SPAI spectral detector** | Treats AI images as out-of-distribution in the frequency domain, at any resolution. | Learned | [SPAI paper (Karageorgiou 2025)](https://arxiv.org/abs/2411.19417); [SPAI code](https://github.com/mever-team/spai) | Tested, not in app | 0.55 to 0.73 AUC. Flagged 28 to 31% of real photos. 4.5 s per image on a laptop CPU |
+| **SPAI spectral detector** | Treats AI images as out-of-distribution in the frequency domain, at any resolution. | Learned | [SPAI paper (Karageorgiou 2025)](https://arxiv.org/abs/2411.19417); [SPAI code](https://github.com/mever-team/spai) | Tested, not in app | 0.55 to 0.73 AUC against the earlier, mismatched real photos (not re-run). Flagged 28 to 31% of them. 4.5 s per image on a laptop CPU |
 | **TruFor localizer** | Fuses the image with a camera-noise fingerprint to map edited regions and score integrity. | Learned | [TruFor paper (Guillaro 2023)](https://arxiv.org/abs/2212.10957); [TruFor code](https://github.com/grip-unina/TruFor) | Licence blocks use | Not run. Licence limits use to informational and nonprofit purposes |
 | **B-Free detector** | Trains on fakes made from real images with Stable Diffusion so content and format cannot be shortcuts. | Learned | [B-Free paper (Guillaro 2025)](https://arxiv.org/abs/2412.17671); [B-Free code](https://github.com/grip-unina/B-Free) | Licence blocks use | Not run. Licence prohibits profit-oriented use without authorisation |
 | **UnivFD, NPR, Community Forensics, AIDE** | Other published detectors: frozen CLIP features, up-sampling traces, many-generator training, a harder benchmark. | Learned | [UnivFD (Ojha 2023)](https://openaccess.thecvf.com/content/CVPR2023/html/Ojha_Towards_Universal_Fake_Image_Detectors_That_Generalize_Across_Generative_Models_CVPR_2023_paper.html); [NPR (Tan 2024)](https://openaccess.thecvf.com/content/CVPR2024/html/Tan_Rethinking_the_Up-Sampling_Operations_in_CNN-based_Generative_Network_for_Generalizable_CVPR_2024_paper.html); [Community Forensics (2024)](https://arxiv.org/abs/2411.04125); [AIDE / Chameleon (ICLR 2025)](https://proceedings.iclr.cc/paper_files/paper/2025/hash/b0303773962ea1b5394c3a83cc7dd066-Abstract-Conference.html) | Not yet tried | Not run on our data |
@@ -145,7 +145,7 @@ Links resolve, except publisher DOIs (IEEE, ACM) that block automated checks. Th
 - Reuse is the strongest result. SSCD found all 80 altered copies with no false hits; the quick fingerprint found a third.
 - End to end on the 66 test claims: 51 of 52 fraud claims flagged, 43 firm calls, none on a genuine claim. The cost is that 6 of 14 genuine claims were sent for a look.
 - Detecting edits at pixel level is weak. No pixel or learned check was reliable alone, so the editing checks only ever lead to "needs a look".
-- Fully AI-generated photos are the weakest area. Published detectors were unstable across generators, and shortcuts such as image shape rivalled them.
+- Fully AI-generated photos are the weakest area. Against real photos of devices, no check was reliable (the best published detector scored 0.66 AUC), and a simple shortcut, file bytes per pixel, scored 0.86.
 - A learned score looked better on fraud types it had seen, but lost its edge on a new type and missed every unseen receipt mismatch. The rules are steady, and every call comes with a reason a person can check.
 
 ### Step 1 · Photo details: Metadata checks flagged every date problem we planted
@@ -182,28 +182,29 @@ Links resolve, except publisher DOIs (IEEE, ACM) that block automated checks. Th
 
 *12 edited claims and 8 screen recaptures against 19 genuine photos; AUC 0.5 is a coin flip. End to end, the engine still flagged 4 of 4 splices, 4 of 4 clones and 4 of 4 upscaled claims (firm calls: 2, 2 and 4), because several checks add up.*
 
-### Step 4 · Made by AI?: No detector caught AI images reliably
+### Step 4 · Made by AI?: No detector caught AI images reliably, and simple shortcuts beat all of them
 
 | We tested | AUC | AI images caught / real photos wrongly flagged | What we did |
 |---|---|---|---|
-| CLIP-based detector (published) | 0.79 | 15 of 52 / 0 of 32 | In the app as a hint only |
-| SPAI (published) | 0.73 | 30 of 52 / 9 of 32 | Left out: flags real photos, 4.5 s per image |
-| Spectral analysis (DCT, FFT) | 0.64 | 0 of 52 / 0 of 32 | Option. Weak |
-| ELA uniformity | 0.60 | 0 of 52 / 0 of 32 | Option. Weak |
-| Shortcut probe: file bytes per pixel only | 0.74 | n/a | Shows how easy it is to score well for the wrong reason |
+| CLIP-based detector (published) | 0.66 (0.56 on Gemini) | 15 of 52 / 4 of 53 | In the app as a hint only |
+| SPAI (published) | 0.55 to 0.73, earlier test | 30 of 52 / 9 of 32, earlier test | Left out: flags real photos, 4.5 s per image. Not re-run on the new photos |
+| Spectral analysis (DCT, FFT) | 0.38, 0.47 | 0 of 52 / 0 of 53 | Option. Weak |
+| ELA uniformity | 0.64 | 0 of 52 / 0 of 53 | Option. Weak |
+| Shortcut probe: file bytes per pixel only | 0.86 | n/a | Scores higher than every detector |
+| Shortcut probe: image shape only, Gemini images | 0.96 | n/a | Gemini images have fixed shapes |
 
-*Held-out set: 52 AI images (Gemini, Firefly, Bing, DALL-E, Ideogram, Midjourney) against 32 real photos, original files, each check at its default threshold. Vision models on our 66 claims, AUC on AI-made claims: Llama 4 0.82, GPT-5 0.80, Claude 0.65, Gemini 0.35. The whole engine flagged 7 of the 8 AI-generated claims.*
+*52 AI images (Gemini, Firefly, Bing, DALL-E, Ideogram, Midjourney) against 53 real photos of phones and electronics from Wikimedia Commons, original files, each check at its default threshold. Our first version used real photos that were mostly scenery, which flattered the detectors: the CLIP detector read 0.79 then and 0.66 now. Vision models on our 66 claims, AUC on AI-made claims: Llama 4 0.82, GPT-5 0.80, Claude 0.65, Gemini 0.35. The whole engine flagged 7 of the 8 AI-generated claims. SPAI was not re-run on the new photos.*
 
-### Step 4 · The detector we added: The CLIP detector is in the app as a hint, and changes no verdicts on our claims
+### Step 4 · The detector we added: The CLIP detector is a weak hint: near chance on Gemini images, and it flags some real device photos
 
 | We tested | Result | What we did |
 |---|---|---|
 | Is our port faithful to the authors' code? | Same 0.793 AUC on 84 images. Largest score difference 0.0001 | Ported as published |
-| Held-out photos | 15 of 52 AI images flagged. 0 of 32 real photos flagged | Advisory only: can raise a look, cannot decide a claim |
+| Against 53 real device photos | 0.66 AUC overall, 0.56 on Gemini images. 15 of 52 AI images flagged, and 4 of 53 real photos flagged | Advisory only: can raise a look, cannot decide a claim |
 | Our 66 claims | 0 of 14 genuine flagged. None of the 8 AI-generated claims flagged | No verdict changes on this set |
 | Speed through the app | Median 1.1 s per image | Always-on endpoint |
 
-*It scored 0.59 to 0.72 AUC on Gemini images and about 0.89 on other generators, which explains the misses on our Gemini-made claims.*
+*Against device photos it scored 0.80 AUC on Bing, DALL-E, Firefly, Ideogram and Midjourney images, and 0.56 on Gemini images, which explains the misses on our Gemini-made claims.*
 
 ### Steps 5 and 7 · Receipt and review: All five mismatched receipts were caught, and decisions are stored in Postgres
 
@@ -273,7 +274,7 @@ Fast-path time covers stages 0 to 3 only and excludes AI-model calls. Switching 
 
 ### How we measured
 
-- Two test sets: the 66-claim set the app uses, and a held-out set of 52 AI images and 32 real photos plus 120 altered-copy queries, built after settings were frozen.
+- Two test sets: the 66-claim set the app uses, and a held-out set of 52 AI images, 53 real photos of phones and electronics (matched in subject to the AI images) and 120 altered-copy queries, built after settings were frozen.
 - Three views of every image: as received; forwarded and re-saved (longest side 1024, JPEG quality 70, metadata stripped); centre-cropped (768 px, JPEG 75, metadata stripped).
 - Measures: AUC (0.5 is a coin flip) with a 2,000-resample bootstrap 95% interval, recall at zero false alarms, and each check at its default threshold.
 - Shortcut probes: image shape and file bytes per pixel alone, to catch detectors that score well for the wrong reason.
@@ -291,5 +292,5 @@ Fast-path time covers stages 0 to 3 only and excludes AI-model calls. Switching 
 - Small and synthetic: 66 claims built from public photos and made-up records. Only 14 are genuine, so one claim moves a rate by 7 points.
 - Thresholds were frozen from the 66-claim set before the held-out tests, so held-out results were not tuned on.
 - Reuse alterations were made by us (crop, screenshot in a viewer, heavy re-save, rotate and relight), not by real fraudsters. The index held 88 photos; a larger index produces more chance matches, so the SSCD threshold needs re-checking at scale.
-- AI-image tests used specific generators (Gemini image models, Firefly, Bing, DALL-E, Ideogram, Midjourney). New generators keep arriving.
+- AI-image tests used specific generators (Gemini image models, Firefly, Bing, DALL-E, Ideogram, Midjourney). New generators keep arriving. Results depend heavily on which real photos are used as the comparison: scenery flattered the detectors, device photos did not.
 - No real adjudicated claims yet. A pilot with investigator labels is the next test.

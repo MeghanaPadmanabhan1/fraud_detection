@@ -101,7 +101,7 @@ with right:
 
     st.checkbox("Also run the AI-image detector (CLIP)", key="up_clip",
                 help="A trained detector that looks for traces image generators leave. A hint, not proof: on our test it "
-                     "flagged about 3 in 10 AI images and none of the real photos.")
+                     "flagged about 3 in 10 AI images and also 4 of 53 real device photos.")
 
 details = {"device": device, "damage": damage, "value": value, "incident_date": incident, "purchase_date": purchase,
            "claimant_id": claimant}

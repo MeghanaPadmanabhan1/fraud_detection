@@ -360,7 +360,7 @@ def _s4(claim, ctx, cfg, img, raw, meta, ov, sr):
             if llr > 0:       # the authors' operating point; advisory, so it can raise a look but never a firm call
                 fs.append(Finding("s4", name, "amber",
                                   f"{name} rates this photo as likely AI-generated (log-likelihood ratio {llr:+.1f}). "
-                                  "Treat as a hint: on our held-out test it flagged about 3 in 10 AI images and none of the real photos.",
+                                  "Treat as a hint: on our test it flagged about 3 in 10 AI images, and also 4 of 53 real device photos.",
                                   "deepfake", sc, ev))
             else:
                 fs.append(Finding("s4", name, "green",

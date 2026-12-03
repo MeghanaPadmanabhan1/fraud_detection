@@ -138,3 +138,8 @@ The 0.60 SSCD threshold was set on gold set v0, so this is a held-out confirmati
 4. **Models as released**, no fine-tuning. Localisation models (TruFor and similar) still untested.
 5. **Reuse transforms are synthetic** (crop, screenshot-in-viewer, heavy recompress, rotate + relight), not real fraudsters' edits.
 6. The first reuse run died on one failed endpoint call (the endpoint had scaled to zero); it was rerun with retries.
+
+
+## Addendum: matched real photos (corrects the AI-detection results above)
+
+The held-out real photos used above were mostly scenery (29 photos taken with phones, 3 damaged devices) while 30 of the AI images were device-damage scenes, so subject matter was a confound. Re-run against 53 real photos of phones and electronics (`evidence/11_ai_detection_matched_real_devices.md`): the CLIP detector scores **0.66 AUC** (original files; 0.61 forwarded, 0.64 cropped), **0.56 on the Gemini images**, flags 15 of 52 AI images and **4 of 53 real photos**. File bytes per pixel alone scores 0.86 and image shape alone separates the Gemini images at 0.96. The conclusions about reuse, edits and the rules engine stand. The conclusion that no AI-image detector is reliable alone is stronger.
