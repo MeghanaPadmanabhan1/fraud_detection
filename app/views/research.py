@@ -45,7 +45,7 @@ ROWS = [
     ("Made by AI?", "Vision models (Llama 4, Claude, Gemini, GPT-5)", "A multimodal model reads the scene and reports what looks wrong", "", "", LIVE,
      "A hint, not a verdict. The whole engine flagged 7 of 8 AI-generated claims"),
     ("Receipt", "Document and receipt reading", "Extracts total, date and item, then compares them with the claim", "", "", LIVE,
-     "All 5 receipt-mismatch test claims flagged"),
+     "All 5 receipt-mismatch test claims flagged. The Databricks document reader serves the 66 stored claims; a new upload is read by the Llama 4 vision model"),
     ("Decision", "Rules engine and explainer", "Combines the fired checks by noisy-OR and writes a plain-English reason", "", "", LIVE,
      "51 of 52 fraud claims flagged, 43 firm calls, none on a genuine claim"),
     ("Made by AI?", "CLIP-based detector", "A lightweight classifier on CLIP features, trained on one generator's images",

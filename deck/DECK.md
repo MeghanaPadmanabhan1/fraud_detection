@@ -98,6 +98,7 @@ Picture: `deck/architecture.svg`. Text version and component table: `deck/ARCHIT
 - **Small and synthetic.** 66 claims built from public photos and made-up records. Treat these as direction, not guarantees.
 - **False alarms are the main cost.** The weak editing checks fire on forwarded photos. Work to do: tune them on real investigator labels, and route only strong evidence to investigators.
 - **AI-made photos are the weak area** (7 of 8 AI-generated claims flagged), and new generators keep arriving.
+- **The decision weights are hand-set starting values, not fitted.** Tested with 5,000 random weightings: fraud claims flagged stayed at 51 of 52, and firm calls ranged from 38 to 46 (43 in the default setup). They would be set from investigator decisions in the pilot.
 - **The heat map is a guide, not proof.** It always highlights the busiest parts of a photo, even a genuine one, so it never decides a claim.
 - **Lakebase from the app is sub-second, not instant.** A reviewer's decision lands in Delta and in Lakebase (seen live: a decision stored in Postgres, 457 ms round trip, because each write opens a fresh secure connection).
 - **Not checked yet:** photos copied from the internet. Today reuse is checked against earlier claims only.

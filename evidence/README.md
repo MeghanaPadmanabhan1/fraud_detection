@@ -16,6 +16,7 @@ Every file here is real output captured from the e2 workspace, as text. Nothing 
 | `10_reuse_dhash_and_lookalike_and_latency.md`, `10_*.json` | The two reuse methods that had not been measured (dHash 38%, look-alike search 25%), four receipt readers compared on 12 receipts, and latency by setup, check and model | held-out reuse images, saved tables, the app's `checks.py` |
 | `11_ai_detection_matched_real_devices.md`, `11_*.json` | The AI-detection test repeated against 53 real photos of phones and electronics instead of mostly scenery. Corrects the CLIP detector's earlier 0.79 AUC and 0-of-32 false flags | `build/ml_v2_*.py` |
 | `12_poc_sample_set_rebuilt.md`, `12_poc_authentic_devices_attribution.json` | The first proof of concept's sample set rebuilt with 18 real phone and electronics photos in place of flowers, with before-and-after pipeline results, caveats, and photo licences | `build/poc_rebuild_authentic_devices.py` |
+| `13_decision_weights_sensitivity.md` | How much the stage weights and decision levels matter: 5,000 random weightings, one-stage-off tests and level sweeps, recomputed from the stored findings; also shows the 0.45 review level has no effect | `build/decision_sensitivity.py` |
 | `../ML_EXPERIMENT.md`, `../wb_data/ml_exp/*.md`, `../wb_data/ml_v1/results.md` | The detection experiments: SSCD vs pHash vs ORB, CLIP and SPAI detectors, combiner tests | scripts in `build/` |
 
 Data is synthetic claim records over public Wikimedia Commons photos. No customer data is used.

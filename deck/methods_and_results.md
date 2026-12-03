@@ -100,8 +100,8 @@ Every claim passes through the same eight steps. Each step has several interchan
 
 | Method | What it does | Type | References | Status | What we measured |
 |---|---|---|---|---|---|
-| **Databricks document reader** | Extracts text and fields from the receipt image. | Platform | [ai_parse_document](https://docs.databricks.com/aws/en/sql/language-manual/functions/ai_parse_document) | In app, default | Caught all 5 wrong receipts and read all 12 receipts correctly |
-| **Vision-model receipt reading** | A multimodal model reads the receipt and returns total, date and item. | Gen AI | [Foundation Model APIs](https://docs.databricks.com/aws/en/machine-learning/foundation-models/) | In app, option | Right call on all 12 receipts. Llama 4 and Claude read every field; Gemini misread 2 |
+| **Databricks document reader** | Extracts text and fields from the receipt image. | Platform | [ai_parse_document](https://docs.databricks.com/aws/en/sql/language-manual/functions/ai_parse_document) | In app, default | Caught all 5 wrong receipts and read all 12 receipts correctly. Used for the 66 stored claims; a new upload is read by the Llama 4 vision model instead, because the reader has no live path |
+| **Vision-model receipt reading** | A multimodal model reads the receipt and returns total, date and item. | Gen AI | [Foundation Model APIs](https://docs.databricks.com/aws/en/machine-learning/foundation-models/) | In app, option | Used for new uploads (Llama 4). Right call on all 12 receipts. Llama 4 and Claude read every field; Gemini misread 2 |
 
 ### Step 6. Verdict
 
@@ -210,8 +210,8 @@ Links resolve, except publisher DOIs (IEEE, ACM) that block automated checks. Th
 
 | We tested | Result | What we did |
 |---|---|---|
-| Receipt reading (ai_parse_document) on 5 mismatched receipts | All 5 flagged, all 5 as firm calls | In the default setup |
-| Four receipt readers on 12 receipts (5 wrong, 7 right) | All four made the right call on all 12. Fields read right: document reader, Llama 4 and Claude 12 of 12; Gemini 10 of 12 | Document reader is the default. Llama 4 is the fastest (2.6 s) |
+| Receipt reading (ai_parse_document) on the 5 stored mismatched receipts | All 5 flagged, all 5 as firm calls | In the default setup |
+| Four receipt readers on 12 receipts (5 wrong, 7 right) | All four made the right call on all 12. Fields read right: document reader, Llama 4 and Claude 12 of 12; Gemini 10 of 12 | Document reader is the default for the stored claims; new uploads use Llama 4, the fastest (2.6 s) |
 | Saving a reviewer's decision to Lakebase | 14.7 ms inside the database, 457 ms from the app. Read back from Postgres to confirm | Used for the live queue and audit log |
 
 *The 457 ms includes opening a fresh secure connection for each write.*
