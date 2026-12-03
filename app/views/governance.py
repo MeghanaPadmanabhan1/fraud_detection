@@ -56,18 +56,30 @@ with t2:
                  column_config={"notes": st.column_config.TextColumn(width="large")})
 
 with t3:
-    st.markdown("**Retention policies**")
+    st.markdown("**Retention policies (target design)**")
+    st.caption("The retention periods are the intended policy for a production roll-out. The Status column says what "
+               "exists in this prototype today. Nothing here deletes data automatically yet.")
     st.dataframe(pd.DataFrame([
-        {"data": "IP addresses (claim intake)", "retention": "90 days", "mechanism": "Scheduled Lakeflow job; each run "
-         "writes an audit row", "status": "active"},
-        {"data": "Claimant PII columns", "retention": "Policy term + 7 years", "mechanism": "Unity Catalog column masks for "
-         "roles that do not need them", "status": "active"},
-        {"data": "Claim photos & receipts", "retention": "Policy term + 7 years", "mechanism": "UC volume, access by role",
-         "status": "active"},
-        {"data": "Investigator labels", "retention": "Indefinite (gold set)", "mechanism": "Delta table with time travel",
-         "status": "active"}]), hide_index=True, use_container_width=True)
+        {"data": "IP addresses (claim intake)", "target retention": "90 days",
+         "mechanism": "A scheduled Lakeflow job that purges and writes an audit row. This prototype does not collect IP addresses.",
+         "status": "planned"},
+        {"data": "Claimant PII columns", "target retention": "Policy term + 7 years",
+         "mechanism": "claimant_id is tagged as personal data in the Lakeflow tables. Column masks for roles that do not need "
+                      "it are not applied yet.",
+         "status": "partly in place"},
+        {"data": "Claim photos & receipts", "target retention": "Policy term + 7 years",
+         "mechanism": "Stored in a Unity Catalog volume with access grants. No automatic deletion.",
+         "status": "partly in place"},
+        {"data": "Investigator labels", "target retention": "Indefinite (gold set)",
+         "mechanism": "Delta table. Table history gives time travel.", "status": "in place"}]),
+        hide_index=True, use_container_width=True,
+        column_config={"mechanism": st.column_config.TextColumn(width="large")})
     purges = B.audit()
-    st.dataframe(purges[purges.action == "retention_purge"], hide_index=True, use_container_width=True)
+    purges = purges[purges.action == "retention_purge"]
+    if purges.empty:
+        st.caption("No retention purges have run in this prototype.")
+    else:
+        st.dataframe(purges, hide_index=True, use_container_width=True)
 
 with t4:
     a = B.audit()

@@ -45,7 +45,7 @@ flag = R.verdict != "clear"
 labeled = set(labels.claim_id)
 queue = R[flag & ~R.claim_id.isin(labeled)]
 over = labels[(labels.label == "confirm_genuine") & (labels.model_verdict != "clear")]
-age_days = (pd.Timestamp("2026-10-27") - pd.to_datetime(queue.claim_date)).dt.days
+age_days = (pd.Timestamp.today().normalize() - pd.to_datetime(queue.claim_date)).dt.days
 k = st.columns(6)
 k[0].metric("Verdict mix", f"{(R.verdict == 'likely_fraud').sum()} / {(R.verdict == 'needs_review').sum()} / "
                            f"{(R.verdict == 'clear').sum()}", help="likely fraud / needs review / clear")

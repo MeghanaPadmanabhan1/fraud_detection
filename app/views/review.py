@@ -21,7 +21,7 @@ first_red = (B.sql(f"SELECT claim_id, first(text) top_reason FROM (SELECT claim_
                    {"c": cfg_name}) if len(R) else pd.DataFrame(columns=["claim_id", "top_reason"]))
 Q = R[R.verdict != "clear"].merge(first_red, on="claim_id", how="left")
 Q["labeled"] = Q.claim_id.isin(set(labels.claim_id))
-Q["age_days"] = (pd.Timestamp("2026-10-27") - pd.to_datetime(Q.claim_date)).dt.days
+Q["age_days"] = (pd.Timestamp.today().normalize() - pd.to_datetime(Q.claim_date)).dt.days
 
 f1, f2, f3 = st.columns([1, 1, 1.4])
 show_done = f1.toggle("Include already-labelled", value=False)
