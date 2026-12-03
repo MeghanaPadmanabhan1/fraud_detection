@@ -83,6 +83,7 @@ class EngineContext:
     ocr: Optional[Callable] = None                 # (claim_id, engine, receipt_bytes) -> dict|None
     explain: Optional[Callable] = None             # (endpoint, prompt) -> dict|None
     sscd: Optional[Callable] = None                # img_bgr -> 512-d vector | None (Model Serving endpoint)
+    clipdet: Optional[Callable] = None             # img_bgr -> log-likelihood ratio | None (Model Serving endpoint)
 
 
 _DET = {}
@@ -346,6 +347,25 @@ def _s4(claim, ctx, cfg, img, raw, meta, ov, sr):
                 else:
                     fs.append(Finding("s4", f"{name} (context)", "info",
                                       f"Device read by {name}: “{guess}” (claim: {claim['device_claimed']})."))
+        elif t == "clipdet":
+            import math
+            name = "CLIP-based AI-image detector"
+            llr = ctx.clipdet(img) if ctx.clipdet else None
+            if llr is None:
+                fs.append(Finding("s4", name, "info", f"{name} did not run: its model endpoint is unavailable.",
+                                  None, None, {"unavailable": True}))
+                continue
+            sc = 1.0 / (1.0 + math.exp(-llr))
+            ev = {"llr": round(llr, 3), "advisory": True, "paper": "Cozzolino et al., CVPRW 2024"}
+            if llr > 0:       # the authors' operating point; advisory, so it can raise a look but never a firm call
+                fs.append(Finding("s4", name, "amber",
+                                  f"{name} rates this photo as likely AI-generated (log-likelihood ratio {llr:+.1f}). "
+                                  "Treat as a hint: on our held-out test it flagged about 3 in 10 AI images and none of the real photos.",
+                                  "deepfake", sc, ev))
+            else:
+                fs.append(Finding("s4", name, "green",
+                                  f"{name} does not rate this photo as AI-generated (log-likelihood ratio {llr:+.1f}). "
+                                  "It misses about 7 in 10 AI images, so this is not proof.", None, sc, ev))
         else:
             slot, impl, name = SPECTRAL[t]
             res = _det(slot, impl).analyze(img, raw, {})

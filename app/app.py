@@ -18,6 +18,7 @@ PAGES = {
     "Business view": st.Page("views/business.py", title="Business view", icon="📈"),
     "Ask the data": st.Page("views/ask.py", title="Ask the data", icon="💬"),
     "Compare methods": st.Page("views/methods.py", title="Compare methods", icon="🎛️"),
+    "Methods and research": st.Page("views/research.py", title="Methods and research", icon="📚"),
     "Admin": st.Page("views/governance.py", title="Admin", icon="🏛️"),
 }
 
@@ -27,9 +28,9 @@ with st.sidebar:
     role = st.selectbox("I am a…", ["Analyst", "Data scientist", "Manager / auditor"], key="role",
                         help="Changes which screen opens first and nothing else. Nothing is hidden.")
 
-order = (["Claims", "Ask the data", "Business view", "Compare methods", "Admin"] if role == "Analyst"
-         else ["Business view", "Ask the data", "Compare methods", "Claims", "Admin"] if role == "Manager / auditor"
-         else ["Compare methods", "Claims", "Ask the data", "Business view", "Admin"])
+order = (["Claims", "Ask the data", "Business view", "Compare methods", "Methods and research", "Admin"] if role == "Analyst"
+         else ["Business view", "Ask the data", "Compare methods", "Methods and research", "Claims", "Admin"] if role == "Manager / auditor"
+         else ["Compare methods", "Methods and research", "Claims", "Ask the data", "Business view", "Admin"])
 nav = st.navigation([PAGES[k] for k in order])
 
 with st.sidebar:

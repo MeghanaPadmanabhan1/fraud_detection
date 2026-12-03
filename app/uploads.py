@@ -80,12 +80,16 @@ def build_claim(photo: bytes, receipt: bytes | None, d: dict) -> dict:
             "family": "unknown", "fraud_class": "unknown", "notes": None}
 
 
-def run_upload(photo: bytes, receipt: bytes | None, d: dict, use_sscd: bool, live: bool):
+def run_upload(photo: bytes, receipt: bytes | None, d: dict, use_sscd: bool, live: bool, use_clip: bool = False):
     claim = build_claim(photo, receipt, d)
     cfg = copy.deepcopy(ui.get_cfg("a"))
     cfg["s6"]["params"]["explainer"] = "template"
     if use_sscd:
         cfg["s2"]["tech"] = "sscd"
+    if use_clip:
+        t4 = cfg["s4"]["tech"] if isinstance(cfg["s4"]["tech"], list) else [cfg["s4"]["tech"]]
+        if "clipdet" not in t4:
+            cfg["s4"]["tech"] = t4 + ["clipdet"]
     if receipt and cfg["s5"]["tech"] == "ai_parse_document":
         cfg["s5"]["tech"] = OCR_ENGINE
     r = run_claim(claim, photo, receipt, cfg, B.upload_context(claim, live), want_overlays=True)

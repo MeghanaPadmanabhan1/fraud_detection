@@ -14,3 +14,5 @@ env:
     value: fraud-workbench-db
   - name: LAKEBASE_DB
     value: fraud_ops
+  - name: CLIPDET_ENDPOINT
+    value: image-authenticity-clipdet

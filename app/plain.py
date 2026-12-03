@@ -55,7 +55,8 @@ OPTION_PLAIN = {
            "upscale": ("Enlarged photo", "Spots a small image blown up to look larger.")},
     "s4": {"spectral_fft": ("Fine-detail pattern (A)", "Looks at the photo's fine-detail pattern."),
            "spectral_dct": ("Fine-detail pattern (B)", "Looks at the photo's fine-detail pattern."),
-           "ela_uniformity": ("Evenness of re-save pattern", "AI images are often unusually even.")},
+           "ela_uniformity": ("Evenness of re-save pattern", "AI images are often unusually even."),
+           "clipdet": ("AI-image detector (CLIP)", "A trained detector looks for traces generators leave. A hint, not proof.")},
     "s5": {"ai_parse_document": ("Databricks document reader", "Reads the receipt text and numbers.")},
 }
 _VLM = re.compile(r"^(vlm|vlm_ocr):(.+)$")

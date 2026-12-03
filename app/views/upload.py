@@ -18,7 +18,7 @@ st.caption("Upload a photo of a damaged device, and the receipt if you have one,
 
 DEFAULTS = {"up_device": "", "up_damage": "Cracked screen after a drop", "up_value": 300.0, "up_claimant": "CUST-NEW",
             "up_incident": today - dt.timedelta(days=2), "up_purchase": today - dt.timedelta(days=365),
-            "up_sscd": True, "up_n": 0}
+            "up_sscd": True, "up_clip": True, "up_n": 0}
 for k, v in DEFAULTS.items():
     ss.setdefault(k, v)
 
@@ -99,6 +99,10 @@ with right:
     st.checkbox("Also look for cropped or screenshotted copies of earlier photos", key="up_sscd",
                 help="Uses the learned look-alike search (SSCD). The quick fingerprint misses crops and screenshots.")
 
+    st.checkbox("Also run the AI-image detector (CLIP)", key="up_clip",
+                help="A trained detector that looks for traces image generators leave. A hint, not proof: on our test it "
+                     "flagged about 3 in 10 AI images and none of the real photos.")
+
 details = {"device": device, "damage": damage, "value": value, "incident_date": incident, "purchase_date": purchase,
            "claimant_id": claimant}
 ready = photo is not None and ok_photo and ok_receipt and bool(device.strip())
@@ -109,7 +113,7 @@ b2.button("Clear", on_click=clear_all, use_container_width=True, help="Remove th
 
 if go:
     with st.spinner("Checking the photo… this takes a few seconds (the AI vision model and receipt reader are live calls)."):
-        claim, r, cfg = uploads.run_upload(photo, receipt, details, ss["up_sscd"], ss.get("live_models", True))
+        claim, r, cfg = uploads.run_upload(photo, receipt, details, ss["up_sscd"], ss.get("live_models", True), ss["up_clip"])
     ss["up_result"] = {"claim": claim, "r": r, "photo": photo, "receipt": receipt, "sscd": ss["up_sscd"]}
     try:                                                     # the audit trail records THAT a check ran, never the files
         import hashlib

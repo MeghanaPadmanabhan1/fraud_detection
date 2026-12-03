@@ -65,6 +65,43 @@ def sscd_remote(endpoint, img_bgr, timeout=8.0, cooldown=60.0):
         return None
 
 
+# ----------------------------------------------------------------- CLIP-based AI-image detector behind Model Serving
+_CLIP_POOL = cf.ThreadPoolExecutor(2)
+_CLIP_CLIENT = []
+_CLIP_DOWN_UNTIL = 0.0
+
+
+def clipdet_remote(endpoint, img_bgr, timeout=15.0, cooldown=60.0):
+    """Log-likelihood ratio from the CLIP-based synthetic-image detector (Cozzolino et al., CVPRW 2024), or None if the
+    endpoint is cold or unreachable. Above 0 means "looks synthetic". The client resizes the short side to 224 with
+    bicubic interpolation (what the authors' preprocessing does) and sends a lossless PNG; the endpoint centre-crops."""
+    global _CLIP_DOWN_UNTIL
+    import io
+    from PIL import Image
+    if time.time() < _CLIP_DOWN_UNTIL:
+        return None
+    im = Image.fromarray(cv2.cvtColor(img_bgr, cv2.COLOR_BGR2RGB))
+    w, h = im.size
+    if w <= h:
+        im = im.resize((224, max(224, int(224 * h / w))), Image.BICUBIC)
+    else:
+        im = im.resize((max(224, int(224 * w / h)), 224), Image.BICUBIC)
+    buf = io.BytesIO(); im.save(buf, "PNG")
+    body = {"dataframe_records": [{"image_b64": base64.b64encode(buf.getvalue()).decode()}]}
+
+    def call():
+        if not _CLIP_CLIENT:
+            from databricks.sdk import WorkspaceClient
+            _CLIP_CLIENT.append(WorkspaceClient())
+        return _CLIP_CLIENT[0].api_client.do("POST", f"/serving-endpoints/{endpoint}/invocations", body=body)
+
+    try:
+        return float(_CLIP_POOL.submit(call).result(timeout=timeout)["predictions"][0])
+    except Exception:
+        _CLIP_DOWN_UNTIL = time.time() + cooldown
+        return None
+
+
 def vlm_detect(endpoint, img_bgr, claim=None):
     ctx = ""
     if claim:

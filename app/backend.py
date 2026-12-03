@@ -211,6 +211,24 @@ def _live_store() -> dict:
 SSCD_ENDPOINT = os.getenv("SSCD_ENDPOINT")
 
 
+CLIPDET_ENDPOINT = os.getenv("CLIPDET_ENDPOINT")
+_CLIP_CACHE: dict = {}
+
+
+def clipdet_score(img):
+    """Log-likelihood ratio from the CLIP-based detector endpoint (None if not configured / cold / unreachable)."""
+    if not CLIPDET_ENDPOINT:
+        return None
+    import hashlib
+    key = hashlib.md5(img.tobytes()).hexdigest()
+    if key not in _CLIP_CACHE:
+        v = models.clipdet_remote(CLIPDET_ENDPOINT, img)
+        if v is None:
+            return None
+        _CLIP_CACHE[key] = v
+    return _CLIP_CACHE[key]
+
+
 def sscd_embed(img):
     """SSCD vector from the Model Serving endpoint (None if not configured / cold / unreachable)."""
     return models.sscd_remote(SSCD_ENDPOINT, img) if SSCD_ENDPOINT else None
@@ -255,7 +273,7 @@ def context(live_models: bool) -> EngineContext:
         return r
 
     return EngineContext(index=reuse_index(), index_loader=lambda e: image(e.image_path),
-                         vlm=vlm, ocr=ocr, explain=explain, sscd=sscd_embed)
+                         vlm=vlm, ocr=ocr, explain=explain, sscd=sscd_embed, clipdet=clipdet_score)
 
 
 def upload_context(claim: dict, live_models: bool = True) -> EngineContext:
@@ -286,7 +304,7 @@ def upload_context(claim: dict, live_models: bool = True) -> EngineContext:
         return ss["ocr"][k]
 
     return EngineContext(index=reuse_index(), index_loader=lambda e: image(e.image_path), vlm=vlm, ocr=ocr,
-                         explain=None, sscd=sscd_embed)
+                         explain=None, sscd=sscd_embed, clipdet=clipdet_score)
 
 
 # ------------------------------------------------------------------ writes

@@ -70,7 +70,12 @@ STAGES = [
      + [_opt("spectral_fft", "Spectral analysis (FFT)"),
         _opt("spectral_dct", "Spectral analysis (DCT)"),
         _opt("ela_uniformity", "ELA uniformity (whole-image)"),
-        _opt("trufor", "TruFor localizer (anomaly mask)", False, "Needs a GPU Model Serving endpoint."),
+        _opt("clipdet", "CLIP-based AI-image detector (Cozzolino et al., CVPRW 2024)", True,
+             "Advisory hint. A frozen CLIP backbone with a linear head, served from a Model Serving endpoint. "
+             "Held-out set: 0.79 AUC, flags about 3 in 10 AI images and none of the real photos. On our 66 claims it flags none "
+             "of the genuine ones and none of the Gemini-made ones, so it changes no verdicts there."),
+        _opt("trufor", "TruFor localizer (anomaly mask)", False,
+             "Not used: the authors' licence limits it to informational and nonprofit purposes."),
         _opt("catnet", "CAT-Net v2", False, "Needs a GPU Model Serving endpoint."),
         _opt("inhouse", "In-house models 1–4", False, "Customer's production models — plug in as challengers.")],
      "params": {"amber": 0.5, "red": 0.8,
@@ -133,6 +138,7 @@ PRESETS = {
         s5={"tech": "vlm_ocr:databricks-llama-4-maverick"},
         s6={"params": {"explainer": "vlm:databricks-llama-4-maverick"}}),
     "SSCD reuse": _with(_BASE, s2={"tech": "sscd"}),
+    "CLIP AI-image hint": _with(_BASE, s4={"tech": ["vlm:databricks-llama-4-maverick", "clipdet"]}),
     "Fast path only": _with(_BASE, s4={"enabled": False}, s5={"enabled": False}),
     "Full forensic": _with(
         _BASE,
@@ -144,6 +150,7 @@ PRESET_NOTES = {
     "Production": "Current default: pHash reuse, ELA + JPEG-ghost + upscale trio, Llama-4 vision detector, ai_parse_document.",
     "Challenger A": "Crop-robust reuse (ORB), recapture + upscale + SIFT copy-move, Claude vision, Llama OCR.",
     "SSCD reuse": "Production, but Stage 2 reuse uses the SSCD learned embedding (served from a Model Serving endpoint) instead of pHash.",
+    "CLIP AI-image hint": "Production, plus the CLIP-based AI-image detector as an advisory hint next to the vision model.",
     "Fast path only": "Synchronous stages 0–3 only — fits well inside a 30 s gateway budget.",
     "Full forensic": "Every available check on. Slowest, most thorough.",
 }

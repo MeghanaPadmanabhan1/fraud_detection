@@ -120,10 +120,10 @@ ul{margin:0;padding-left:20px;display:grid;gap:8px;max-width:64ch}
 </section>
 
 <section class="slide">
-  <p class="tag">What we tested and left out</p>
-  <h2>Two ideas that did not earn a place</h2>
+  <p class="tag">What we tested</p>
+  <h2>One detector kept as a hint, one idea left out</h2>
   <div class="grid">
-    <div class="card"><h3>AI-image detectors</h3><p>Scored 0.55 to 0.79, where 0.5 is a coin flip. One flagged nearly a third of real photos. We use a vision model as a hint only. AI-made photos are our weakest area: 7 of 8 flagged.</p></div>
+    <div class="card"><h3>AI-image detectors</h3><p>We added the better published one, a CLIP-based detector, as a hint: 0.79 on a 0 to 1 scale, 15 of 52 AI images caught, none of 32 real photos flagged. It changes no verdicts on our 66 claims. The other flagged nearly a third of real photos, so we left it out. AI-made photos stay our weakest area: 7 of 8 flagged.</p></div>
     <div class="card"><h3>One learned score</h3><p>No better than the rules, and on a fraud type it had not seen, recall fell from 97% to 87%. It missed every receipt mismatch. The explainable rules stay.</p></div>
   </div>
   <p class="note">The heat map is a guide, not proof: it lights up the busiest parts of any photo, even a genuine one.</p>

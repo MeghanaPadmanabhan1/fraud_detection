@@ -71,7 +71,7 @@ Answer in this shape: one sentence for the room, detail for the asker, one sente
 - **What if it accuses an honest customer?** "It never denies a claim. Firm calls go to an investigator with the evidence, and a person decides. None of 14 genuine claims got one, but that's only 14, so I won't promise zero. The pilot measures it weekly."
 - **Time to value?** "The pipeline, app and models already exist. A slice of real claims and a couple of investigators labelling gets you real measurements in weeks. The long pole is data access and agreeing the review workflow."
 - **Why trust fake data?** "Don't treat it as a forecast. It shows the method works and where it fails. The settings were frozen before the second test. The pilot replaces my numbers with yours."
-- **Why not buy an AI-image detector?** "We tested two. They scored 0.55 to 0.79 where 0.5 is a coin flip, and one flagged nearly a third of real photos. I kept them out. Reuse detection, your bigger risk, works well."
+- **Why not buy an AI-image detector?** "We tested two published ones. We kept the better one, a CLIP-based detector, in the app as a hint: on our held-out set it caught about 3 in 10 AI images and flagged none of 32 real photos. The other flagged nearly a third of real photos, so we left it out. None of them is reliable enough to decide a claim, and independent benchmarks say the same. Reuse detection, your bigger risk, works well."
 
 ### From the technical stakeholder
 
@@ -107,7 +107,7 @@ My ask: approve a pilot on a slice of real claims, give me your fraud rate, payo
 | Genuine claims given a firm call | 0 of 14 |
 | Genuine claims sent for a look | 6 of 14 (43%) |
 | Reuse test (held-out) | SSCD 80/80 with 0 of 40 false hits; pHash 34%; ORB 79/80 with 3 false hits |
-| AI-image detectors | 0.55 to 0.79 AUC; one flagged 28 to 31% of real photos; not shipped |
+| AI-image detectors | CLIP-based: 0.79 AUC, 15 of 52 AI images and 0 of 32 real flagged, in the app as a hint, no verdict change on our 66 claims. SPAI: 0.55 to 0.73, flagged 28 to 31% of real photos, not shipped |
 | AI-generated claims flagged | 7 of 8 |
 | Learned combiner | 97% to 87% recall on an unseen fraud type; receipt mismatches missed |
 | Review queue | 57 claims synced to Lakebase |

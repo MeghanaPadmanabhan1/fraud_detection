@@ -70,7 +70,8 @@ flowchart LR
 | UC volume `claims_media` | Landing zone for the claim feed, photos, receipts and masks | `pipeline/claims_pipeline.sql` (reads it) |
 | Lakeflow pipeline | Auto Loader ingest, quality rules, gold tables for the business | `pipeline/claims_pipeline.sql`, `evidence/01_*`, `evidence/02_*` |
 | Detection engine | Five checks and a rules engine that decides, with a written reason | `image_authenticity/workbench/` |
-| SSCD endpoint | Learned copy detection, always on, called live for new photos | `build/register_sscd.py`, `app/` (client in `models.py`) |
+| SSCD endpoint | Learned copy detection, always on, called live for new photos |
+| CLIP detector endpoint | Advisory AI-image hint (Cozzolino et al. 2024), always on, called live for new photos | `build/register_clip_detector.py`, `evidence/09_*` | `build/register_sscd.py`, `app/` (client in `models.py`) |
 | Vision models | Scene reading and receipt OCR through Foundation Model endpoints | `image_authenticity/workbench/models.py` |
 | Lakebase | Review queue synced from gold; decisions and audit log written in well under a second | `lakebase/`, `app/lakebase.py`, `evidence/04_*` |
 | Genie space | Plain-English questions over the gold tables | `genie/`, `app/genie_client.py`, `evidence/03_*` |
