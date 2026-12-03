@@ -138,7 +138,9 @@ Links resolve, except publisher DOIs (IEEE, ACM) that block automated checks. Th
 
 ## Part 2. How it performed
 
-### What the tests say
+### Results at a glance
+
+**51 / 52** fraud claims flagged for a person · **43** firm "likely fraud" calls · **0 / 14** genuine claims given a firm call · **6 / 14** genuine claims sent for a look (43%) · **$33,919** of $34,618 fraud value flagged
 
 - Reuse is the strongest result. SSCD found all 80 altered copies with no false hits; the quick fingerprint found a third.
 - End to end on the 66 test claims: 51 of 52 fraud claims flagged, 43 firm calls, none on a genuine claim. The cost is that 6 of 14 genuine claims were sent for a look.
@@ -146,9 +148,82 @@ Links resolve, except publisher DOIs (IEEE, ACM) that block automated checks. Th
 - Fully AI-generated photos are the weakest area. Published detectors were unstable across generators, and shortcuts such as image shape rivalled them.
 - A learned score looked better on fraud types it had seen, but lost its edge on a new type and missed every unseen receipt mismatch. The rules are steady, and every call comes with a reason a person can check.
 
-### Result on the 66 test claims (default setup)
+### Step 1 · Photo details: Metadata checks flagged every date problem we planted
 
-**51 / 52** fraud claims flagged for a person · **43** firm "likely fraud" calls · **0 / 14** genuine claims given a firm call · **6 / 14** genuine claims sent for a look (43%) · **$33,919** of $34,618 fraud value flagged
+| We tested | Result | What we did |
+|---|---|---|
+| EXIF rules: camera date and device against the claim | 4 of 4 metadata-test claims flagged (2 future-dated, 2 old photos) | In the default setup |
+| C2PA and IPTC AI tags in the file | Read when present. Forwarding or screenshotting a photo removes them. The test set has 7 AI claims with the tag and 6 without | In the default setup. A missing tag is not evidence either way |
+
+*Source: the 66 test claims.*
+
+### Step 2 · Seen before?: A learned model found every altered copy. The default quick fingerprint missed two thirds
+
+| We tested | Result | What we did |
+|---|---|---|
+| Quick fingerprint (pHash) | 34% of 80 altered copies found. 0% of crops and screenshots. 0 false hits | Default setup. Fast, but misses crops |
+| Keypoint matching (ORB) | 99% found (79 of 80). 3 false hits, all from one photo. 147 ms per query | Available as an option |
+| SSCD, a learned model | 100% found (80 of 80). 0 false hits on 40 unseen photos | Best result. One switch away under Compare methods; not yet the default |
+
+*Held-out test: 80 altered copies (crop, screenshot, re-save, rotate and relight) and 40 unseen photos, against an index of 88. On the 66 claims, SSCD caught 85 to 94% of reuse claims at zero false alarms against 65% for the quick fingerprint.*
+
+### Step 3 · Signs of editing: No pixel check was reliable alone, so they only raise "needs a look"
+
+| We tested | Edited claims: splice, clone, upscale (AUC) | Screenshots and photos of screens (AUC) | What we did |
+|---|---|---|---|
+| Error Level Analysis (ELA) | 0.38 | 0.46 | Default. Weak signal |
+| JPEG ghost | 0.57 | 0.77 | Default. Weak signal |
+| Upscale detector | 0.57 | 0.94 | Default. Best on screens |
+| Noise residual | 0.48 | 0.61 | Left out of the default: flagged 32 to 58% of genuine photos |
+| Copy-move (ORB, SIFT) | 0.53, 0.55 | 0.62, 0.62 | Option |
+| Screenshot and re-photo detector | 0.62 | 0.75 | Option. 0 false alarms |
+
+*12 edited claims and 8 screen recaptures against 19 genuine photos; AUC 0.5 is a coin flip. End to end, the engine still flagged 4 of 4 splices, 4 of 4 clones and 4 of 4 upscaled claims (firm calls: 2, 2 and 4), because several checks add up.*
+
+### Step 4 · Made by AI?: No detector caught AI images reliably
+
+| We tested | AUC | AI images caught / real photos wrongly flagged | What we did |
+|---|---|---|---|
+| CLIP-based detector (published) | 0.79 | 15 of 52 / 0 of 32 | In the app as a hint only |
+| SPAI (published) | 0.73 | 30 of 52 / 9 of 32 | Left out: flags real photos, 11 s per image |
+| Spectral analysis (DCT, FFT) | 0.64 | 0 of 52 / 0 of 32 | Option. Weak |
+| ELA uniformity | 0.60 | 0 of 52 / 0 of 32 | Option. Weak |
+| Shortcut probe: file bytes per pixel only | 0.74 | n/a | Shows how easy it is to score well for the wrong reason |
+
+*Held-out set: 52 AI images (Gemini, Firefly, Bing, DALL-E, Ideogram, Midjourney) against 32 real photos, original files, each check at its default threshold. Vision models on our 66 claims, AUC on AI-made claims: Llama 4 0.82, GPT-5 0.80, Claude 0.65, Gemini 0.35. The whole engine flagged 7 of the 8 AI-generated claims.*
+
+### Step 4 · The detector we added: The CLIP detector is in the app as a hint, and changes no verdicts on our claims
+
+| We tested | Result | What we did |
+|---|---|---|
+| Is our port faithful to the authors' code? | Same 0.793 AUC on 84 images. Largest score difference 0.0001 | Ported as published |
+| Held-out photos | 15 of 52 AI images flagged. 0 of 32 real photos flagged | Advisory only: can raise a look, cannot decide a claim |
+| Our 66 claims | 0 of 14 genuine flagged. None of the 8 AI-generated claims flagged | No verdict changes on this set |
+| Speed through the app | Median 1.1 s per image | Always-on endpoint |
+
+*It scored 0.59 to 0.72 AUC on Gemini images and about 0.89 on other generators, which explains the misses on our Gemini-made claims.*
+
+### Steps 5 and 7 · Receipt and review: All five mismatched receipts were caught, and decisions are stored in Postgres
+
+| We tested | Result | What we did |
+|---|---|---|
+| Receipt reading (ai_parse_document) on 5 mismatched receipts | All 5 flagged, all 5 as firm calls | In the default setup |
+| Saving a reviewer's decision to Lakebase | 14.7 ms inside the database, 457 ms from the app. Read back from Postgres to confirm | Used for the live queue and audit log |
+
+*The 457 ms includes opening a fresh secure connection for each write.*
+
+### Step 6 · Verdict: A learned score looked better until a fraud type was new
+
+| We tested | Result | What we did |
+|---|---|---|
+| Rules engine (in the app) | AUC 0.96. 88% of fraud caught at 0 false alarms | Used |
+| Logistic regression on every signal | AUC 0.98. 76% at 0 false alarms, 97% at 1 | Not used |
+| Random forest on every signal | AUC 0.96. 86% at 0 false alarms, 90% at 1 | Not used |
+| Either, on a fraud type it had never seen | Logistic recall fell from 97% to 87%. Receipt mismatches fell from 100% to 0% | Kept the rules |
+
+*66 claims, 14 genuine, so each false alarm moves a rate by 7 points. Folds were grouped by source photo.*
+
+### End to end: 51 of 52 fraud claims flagged, none firmly on a genuine claim
 
 | Kind of fraud | Claims | Flagged | Firm calls |
 |---|---|---|---|
@@ -166,7 +241,7 @@ Links resolve, except publisher DOIs (IEEE, ACM) that block automated checks. Th
 | Receipt does not match | 5 | 5 | 5 |
 | Genuine claims (should not be flagged) | 14 | 6 | 0 |
 
-### Four setups compared on the same 66 claims
+### Four setups on the same 66 claims
 
 | Setup | Fraud flagged | Firm calls on fraud | Genuine flagged | Firm calls on genuine | Fast-path median | What it uses |
 |---|---|---|---|---|---|---|
@@ -175,88 +250,7 @@ Links resolve, except publisher DOIs (IEEE, ACM) that block automated checks. Th
 | Fast path only | 41 / 52 | 35 | 2 / 14 | 0 | 112 ms | Stages 0 to 3 only: no AI-model or receipt checks |
 | Full forensic | 52 / 52 | 50 | 9 / 14 | 5 | 478 ms | Every available check on |
 
-Fast-path time covers stages 0 to 3 only. It excludes AI-model calls. Switching reuse to SSCD under Compare methods raised firm calls from 43 to 48 of 52 when we ran it live (observed in the app; not saved as an evidence file).
-
-### Reuse detection (held-out: 80 altered copies, 40 unseen photos, 88 indexed)
-
-| Method | Altered copies found | Crop | Screenshot | Re-saved | Rotated and relit | False hits (40 unseen) | Cost per query |
-|---|---|---|---|---|---|---|---|
-| Quick fingerprint (pHash) | 34% (27/80) | 0% | 0% | 100% | 35% | 0 | about 0 ms |
-| Keypoint matching (ORB) | 99% (79/80) | 100% | 95% | 100% | 100% | 3 | 147 ms |
-| SSCD (learned) | 100% (80/80) | 100% | 100% | 100% | 100% | 0 | 468 ms median endpoint call, then a dot product |
-
-On the 66-claim set, SSCD caught 85 to 94% of reuse claims at zero false alarms against 65% for the quick fingerprint, and matched keypoint matching. Its advantage is that it scales to a large index with a single vector comparison. The SSCD authors report 90% precision above a 0.75 similarity on their benchmark; we use 0.60, set on our small index, so it needs re-checking at scale.
-
-### Fully AI-made images: published detectors and our checks (52 AI images vs 32 real, AUC)
-
-| Check | Original files | Forwarded and re-saved | Centre-cropped, metadata stripped | At default threshold (original files): AI caught / real flagged |
-|---|---|---|---|---|
-| CLIP-based detector (in the app, advisory) | 0.79 | 0.71 | 0.77 | 29% / 0% |
-| SPAI (not in the app) | 0.73 | 0.55 | 0.60 | 58% / 28% |
-| Upscale detector | 0.61 | 0.68 | 0.74 | 8% / 0% |
-| Spectral, DCT | 0.64 | 0.58 | 0.56 | 0% / 0% |
-| Spectral, FFT | 0.64 | 0.43 | 0.45 | 0% / 0% |
-| ELA uniformity | 0.60 | 0.63 | 0.57 | 0% / 0% |
-| Noise residual | 0.61 | 0.49 | 0.55 | 35% / 28% |
-| JPEG ghost | 0.61 | 0.46 | 0.40 | 2% / 0% |
-| Error Level Analysis (ELA) | 0.41 | 0.44 | 0.37 | 4% / 16% |
-| Shortcut probe: file bytes per pixel only | 0.74 | 0.52 | 0.48 | n/a |
-| Shortcut probe: aspect ratio only | 0.63 | 0.63 | 0.50 | n/a |
-
-AUC is the chance a check ranks a random AI image above a random real one; 0.5 is a coin flip. Intervals are wide (for example 0.79, 95% interval 0.70 to 0.88). In original files the no-forensics shortcut probes rival most detectors, which is why we test on re-saved and cropped views as well.
-
-#### By generator, at each detector's default threshold
-
-| Generator (images) | CLIP detector caught | SPAI caught |
-|---|---|---|
-| Gemini 3.1 Flash (10) | 30% | 30% |
-| Gemini 3.1 Flash-Lite (10) | 40% | 60% |
-| Gemini 3 Pro Image (10) | 10% | 10% |
-| Adobe Firefly (6) | 33% | 67% |
-| Bing Image Creator (6) | 50% | 33% |
-| DALL-E (6) | 67% | 83% |
-| Ideogram (2) | 100% | 50% |
-| Midjourney (2) | 50% | 0% |
-
-The CLIP detector scored 0.59 to 0.72 AUC on Gemini images and about 0.89 on the other generators. Groups of 2 images are anecdotes.
-
-#### Vision models on the 66-claim set
-
-| Vision model | AUC on AI-made test claims |
-|---|---|
-| Llama 4 Maverick (default) | 0.82 |
-| GPT-5 | 0.80 |
-| Claude Sonnet 5 | 0.65 |
-| Gemini 3.1 Pro | 0.35 |
-
-### The CLIP detector inside the app
-
-| Check | Result |
-|---|---|
-| Port against the authors' scores | Largest difference 0.0001 on 84 images. Same 0.793 AUC |
-| Stored in 16-bit to fit serving | Largest difference 0.007. No verdict changed |
-| Live endpoint, called by the app's own client | 84 of 84 calls worked. 0.794 AUC. No verdict changed |
-| Held-out photos at the authors' threshold | 15 of 52 AI images flagged. 0 of 32 real photos flagged |
-| The 66 test claims | 0 of 14 genuine flagged. None of the 8 AI-generated claims flagged. The 8 claims it did flag were already flagged, so no verdict changes |
-| Speed through the app | Median 1.1 s, 95th percentile 1.6 s per image |
-| Why it misses our AI claims | Gemini-made images are its weak spot: 0.59 to 0.72 AUC on Gemini, about 0.89 on other generators |
-
-### Splices and cloned regions
-
-- No pixel or learned check exceeded about 0.74 AUC on splice or copy-move claims. Dedicated copy-move checks scored 0.64 to 0.74 on cloned claims. Vision models were best (GPT-5: 0.84 splice, 0.91 copy-move).
-- The noise-residual check flagged 32% to 58% of genuine photos at its production threshold, which is why it is not in the default setup.
-- The heat map is a guide, not proof: it always lights up the busiest parts of a photo, even a genuine one.
-- Dedicated forensic localizers such as TruFor were not tested; their licence blocks commercial use.
-
-### One learned score versus the rules (66 claims, cross-validated)
-
-| Method | AUC | Fraud caught at 0 false alarms | At 1 of 14 genuine | At 2 of 14 genuine |
-|---|---|---|---|---|
-| Rules engine (in the app) | 0.96 | 88% | 88% | 88% |
-| Learned: logistic regression, all signals | 0.98 | 76% | 97% | 97% |
-| Learned: random forest, all signals | 0.96 | 86% | 90% | 92% |
-
-On a fraud type the learned model had never seen, recall fell from 97% to 87%, and it caught none of the receipt mismatches. The rules stay.
+Fast-path time covers stages 0 to 3 only and excludes AI-model calls. Switching reuse to SSCD under Compare methods raised firm calls from 43 to 48 of 52 when we ran it live (observed in the app; not saved as an evidence file).
 
 ### Speed and platform results
 
