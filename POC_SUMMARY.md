@@ -59,6 +59,8 @@ weights to download, runs immediately. Sophistication is additive (see §5).
 
 ## 3. Current performance
 
+> **Update, 2026-12-03.** The 18 flower photos below were replaced with real photos of phones and electronics, the 15 edited flowers were regenerated from them, and the pipeline was re-run. The figures in this section describe the earlier flower-based run. The new results, the comparison and the caveats are in `evidence/12_poc_sample_set_rebuilt.md`.
+
 Test set: **54 labeled images** — 22 authentic (18 `flower_photos` + **4 real phone
 photos** from Wikimedia), 23 shallow-fakes (15 edited flowers + **8 edited real phones**),
 9 AI images generated via the Gemini image endpoint (carry real provenance tags). Score
