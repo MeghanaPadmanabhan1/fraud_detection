@@ -13,6 +13,7 @@ Every file here is real output captured from the e2 workspace, as text. Nothing 
 | `07_pre_merge_tests.txt` | 29 checks on a fresh clone of this branch: code and data hygiene, clean merge, parity with the live app, data and deck numbers, unit tests of the new code, live Genie, endpoint, pipeline and page tests | `pre_merge_tests.py` |
 | `08_app_lakebase_writes.json` | What the live app wrote to Lakebase: the saved decision (CLM-1058) and its audit entry, read back from Postgres. App round trip measured at 457 ms | `lakebase/read_app_writes.py` |
 | `09_clip_detector_validation.md`, `clip_detector_*.json` | The CLIP-based detector: port checked against the authors' scores image by image, live endpoint results on 84 held-out images and the 66 claims, latency, and where it does not help | `build/register_clip_detector.py`, `build/clipdet_port.py` |
+| `10_reuse_dhash_and_lookalike_and_latency.md`, `10_*.json` | The two reuse methods that had not been measured (dHash 38%, look-alike search 25%), four receipt readers compared on 12 receipts, and latency by setup, check and model | held-out reuse images, saved tables, the app's `checks.py` |
 | `../ML_EXPERIMENT.md`, `../wb_data/ml_exp/*.md`, `../wb_data/ml_v1/results.md` | The detection experiments: SSCD vs pHash vs ORB, CLIP and SPAI detectors, combiner tests | scripts in `build/` |
 
 Data is synthetic claim records over public Wikimedia Commons photos. No customer data is used.

@@ -54,7 +54,7 @@ ROWS = [
      LIVE, "Advisory hint on its own endpoint. Held-out set: 0.79 AUC, flags 15 of 52 AI images and 0 of 32 real photos. On our 66 claims: 0 of 14 genuine flagged, and none of the 8 AI-generated claims (all Gemini images), so it changes no verdicts there"),
     ("Made by AI?", "SPAI spectral detector", "Treats AI images as out-of-distribution in the frequency domain, at any resolution",
      "Karageorgiou et al., CVPR 2025", "https://arxiv.org/abs/2411.19417", TESTED,
-     "0.55 to 0.73 AUC. Flagged 28 to 31% of real photos. About 11 s per image on CPU"),
+     "0.55 to 0.73 AUC. Flagged 28 to 31% of real photos. 4.5 s per image on a laptop CPU"),
     ("Decision", "Learned combiner", "A model trained to merge all signals into one score", "", "", TESTED,
      "No better than the rules. Recall fell from 97% to 87% on an unseen fraud type"),
     ("Signs of editing", "TruFor localizer", "Merges the image with a camera-noise fingerprint to map edited regions and score integrity",

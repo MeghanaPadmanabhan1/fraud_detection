@@ -53,9 +53,9 @@ Every claim passes through the same eight steps. Each step has several interchan
 | Method | What it does | Type | References | Status | What we measured |
 |---|---|---|---|---|---|
 | **Perceptual hash (pHash)** | Shrinks the photo to a tiny fingerprint and compares bit by bit. | Classical | [pHash](https://www.phash.org/); [pHash write-up](https://www.hackerfactor.com/blog/index.php?/archives/432-Looks-Like-It.html); [ImageHash library](https://github.com/JohannesBuchner/imagehash) | In app, default | Found 34% of altered copies and none of the crops or screenshots. 0 of 40 false hits |
-| **Difference hash (dHash)** | Fingerprint built from brightness changes between neighbouring pixels. | Classical | [dHash write-up](https://www.hackerfactor.com/blog/index.php?/archives/529-Kind-of-Like-That.html) | In app, option | Same family as pHash. Not measured separately |
+| **Difference hash (dHash)** | Fingerprint built from brightness changes between neighbouring pixels. | Classical | [dHash write-up](https://www.hackerfactor.com/blog/index.php?/archives/529-Kind-of-Like-That.html) | In app, option | Found 38% of altered copies and none of the crops or screenshots. 0 of 40 false hits |
 | **Keypoint matching (ORB + RANSAC)** | Matches corner points between two photos and keeps those that agree on one geometric transform. | Classical | [ORB (Rublee 2011)](https://doi.org/10.1109/ICCV.2011.6126544); [RANSAC (Fischler 1981)](https://doi.org/10.1145/358669.358692) | In app, option | Found 79 of 80 altered copies. 3 of 40 false hits, all from one photo. 147 ms per query |
-| **Simple look-alike search** | Compares small greyscale thumbnails by cosine similarity. | In-house | In-house | In app, option | Not measured separately |
+| **Simple look-alike search** | Compares small greyscale thumbnails by cosine similarity. | In-house | In-house | In app, option | Found 25% of altered copies and none of the crops, screenshots or relit copies. 0 of 40 false hits |
 | **SSCD copy detection** | A learned model turns each photo into 512 numbers that survive crops, screenshots and re-saves. | Learned | [SSCD paper](https://arxiv.org/abs/2202.10261); [SSCD code](https://github.com/facebookresearch/sscd-copy-detection); [DISC21](https://ai.meta.com/datasets/disc21-dataset/) | In app, option | Found 80 of 80 altered copies, 0 of 40 false hits. Served on its own endpoint |
 
 ### Step 3. Signs of editing
@@ -89,7 +89,7 @@ Every claim passes through the same eight steps. Each step has several interchan
 
 | Method | What it does | Type | References | Status | What we measured |
 |---|---|---|---|---|---|
-| **SPAI spectral detector** | Treats AI images as out-of-distribution in the frequency domain, at any resolution. | Learned | [SPAI paper (Karageorgiou 2025)](https://arxiv.org/abs/2411.19417); [SPAI code](https://github.com/mever-team/spai) | Tested, not in app | 0.55 to 0.73 AUC. Flagged 28 to 31% of real photos. About 11 s per image on CPU |
+| **SPAI spectral detector** | Treats AI images as out-of-distribution in the frequency domain, at any resolution. | Learned | [SPAI paper (Karageorgiou 2025)](https://arxiv.org/abs/2411.19417); [SPAI code](https://github.com/mever-team/spai) | Tested, not in app | 0.55 to 0.73 AUC. Flagged 28 to 31% of real photos. 4.5 s per image on a laptop CPU |
 | **TruFor localizer** | Fuses the image with a camera-noise fingerprint to map edited regions and score integrity. | Learned | [TruFor paper (Guillaro 2023)](https://arxiv.org/abs/2212.10957); [TruFor code](https://github.com/grip-unina/TruFor) | Licence blocks use | Not run. Licence limits use to informational and nonprofit purposes |
 | **B-Free detector** | Trains on fakes made from real images with Stable Diffusion so content and format cannot be shortcuts. | Learned | [B-Free paper (Guillaro 2025)](https://arxiv.org/abs/2412.17671); [B-Free code](https://github.com/grip-unina/B-Free) | Licence blocks use | Not run. Licence prohibits profit-oriented use without authorisation |
 | **UnivFD, NPR, Community Forensics, AIDE** | Other published detectors: frozen CLIP features, up-sampling traces, many-generator training, a harder benchmark. | Learned | [UnivFD (Ojha 2023)](https://openaccess.thecvf.com/content/CVPR2023/html/Ojha_Towards_Universal_Fake_Image_Detectors_That_Generalize_Across_Generative_Models_CVPR_2023_paper.html); [NPR (Tan 2024)](https://openaccess.thecvf.com/content/CVPR2024/html/Tan_Rethinking_the_Up-Sampling_Operations_in_CNN-based_Generative_Network_for_Generalizable_CVPR_2024_paper.html); [Community Forensics (2024)](https://arxiv.org/abs/2411.04125); [AIDE / Chameleon (ICLR 2025)](https://proceedings.iclr.cc/paper_files/paper/2025/hash/b0303773962ea1b5394c3a83cc7dd066-Abstract-Conference.html) | Not yet tried | Not run on our data |
@@ -100,8 +100,8 @@ Every claim passes through the same eight steps. Each step has several interchan
 
 | Method | What it does | Type | References | Status | What we measured |
 |---|---|---|---|---|---|
-| **Databricks document reader** | Extracts text and fields from the receipt image. | Platform | [ai_parse_document](https://docs.databricks.com/aws/en/sql/language-manual/functions/ai_parse_document) | In app, default | Flagged all 5 receipt-mismatch claims |
-| **Vision-model receipt reading** | A multimodal model reads the receipt and returns total, date and item. | Gen AI | [Foundation Model APIs](https://docs.databricks.com/aws/en/machine-learning/foundation-models/) | In app, option | Used in the Challenger A and Full forensic setups |
+| **Databricks document reader** | Extracts text and fields from the receipt image. | Platform | [ai_parse_document](https://docs.databricks.com/aws/en/sql/language-manual/functions/ai_parse_document) | In app, default | Caught all 5 wrong receipts and read all 12 receipts correctly |
+| **Vision-model receipt reading** | A multimodal model reads the receipt and returns total, date and item. | Gen AI | [Foundation Model APIs](https://docs.databricks.com/aws/en/machine-learning/foundation-models/) | In app, option | Right call on all 12 receipts. Llama 4 and Claude read every field; Gemini misread 2 |
 
 ### Step 6. Verdict
 
@@ -163,6 +163,8 @@ Links resolve, except publisher DOIs (IEEE, ACM) that block automated checks. Th
 |---|---|---|
 | Quick fingerprint (pHash) | 34% of 80 altered copies found. 0% of crops and screenshots. 0 false hits | Default setup. Fast, but misses crops |
 | Keypoint matching (ORB) | 99% found (79 of 80). 3 false hits, all from one photo. 147 ms per query | Available as an option |
+| Difference hash (dHash) | 38% found. 0% of crops and screenshots. 0 false hits | Available as an option |
+| Simple look-alike search | 25% found. 0% of crops, screenshots and relit copies. 0 false hits | Available as an option |
 | SSCD, a learned model | 100% found (80 of 80). 0 false hits on 40 unseen photos | Best result. One switch away under Compare methods; not yet the default |
 
 *Held-out test: 80 altered copies (crop, screenshot, re-save, rotate and relight) and 40 unseen photos, against an index of 88. On the 66 claims, SSCD caught 85 to 94% of reuse claims at zero false alarms against 65% for the quick fingerprint.*
@@ -185,7 +187,7 @@ Links resolve, except publisher DOIs (IEEE, ACM) that block automated checks. Th
 | We tested | AUC | AI images caught / real photos wrongly flagged | What we did |
 |---|---|---|---|
 | CLIP-based detector (published) | 0.79 | 15 of 52 / 0 of 32 | In the app as a hint only |
-| SPAI (published) | 0.73 | 30 of 52 / 9 of 32 | Left out: flags real photos, 11 s per image |
+| SPAI (published) | 0.73 | 30 of 52 / 9 of 32 | Left out: flags real photos, 4.5 s per image |
 | Spectral analysis (DCT, FFT) | 0.64 | 0 of 52 / 0 of 32 | Option. Weak |
 | ELA uniformity | 0.60 | 0 of 52 / 0 of 32 | Option. Weak |
 | Shortcut probe: file bytes per pixel only | 0.74 | n/a | Shows how easy it is to score well for the wrong reason |
@@ -208,6 +210,7 @@ Links resolve, except publisher DOIs (IEEE, ACM) that block automated checks. Th
 | We tested | Result | What we did |
 |---|---|---|
 | Receipt reading (ai_parse_document) on 5 mismatched receipts | All 5 flagged, all 5 as firm calls | In the default setup |
+| Four receipt readers on 12 receipts (5 wrong, 7 right) | All four made the right call on all 12. Fields read right: document reader, Llama 4 and Claude 12 of 12; Gemini 10 of 12 | Document reader is the default. Llama 4 is the fastest (2.6 s) |
 | Saving a reviewer's decision to Lakebase | 14.7 ms inside the database, 457 ms from the app. Read back from Postgres to confirm | Used for the live queue and audit log |
 
 *The 457 ms includes opening a fresh secure connection for each write.*
@@ -259,7 +262,10 @@ Fast-path time covers stages 0 to 3 only and excludes AI-model calls. Switching 
 | Fast-path checks, stages 0 to 3 (default setup) | Median 118 ms, 95th percentile 235 ms per claim. Excludes AI-model calls |
 | SSCD endpoint | Median 468 ms per call over 208 calls. Vectors match local weights (cosine 1.0000) |
 | CLIP detector endpoint | Median 1.1 s, 95th percentile 1.6 s through the app |
-| SPAI on CPU (not in the app) | About 11 s per image |
+| SPAI on a laptop CPU (not in the app) | 4.5 s per image on our test photos, 2.2 s on re-saved ones |
+| Pixel checks, per claim (median) | ELA 19 ms, JPEG ghost 54 ms, upscale 28 ms, screenshot detector 27 ms, clone check 13 to 36 ms, noise 4 ms, quick fingerprints 4 ms |
+| Vision model reading a photo (median, 95th percentile) | Llama 4 3.3 s (4.5 s), GPT-5 4.9 s (6.6 s), Gemini 5.3 s (9.3 s), Claude 6.3 s (8.8 s) |
+| Receipt reading (median) | Llama 4 2.6 s, Claude 3.7 s, Gemini 4.3 s. Document reader 6.75 s (one recorded figure) |
 | Lakebase write and read-back | 14.7 ms inside the database. 457 ms from the app, because each write opens a fresh secure connection |
 | Lakeflow pipeline | 66 claims landed in 3 files (30, 22, 14), 66 clean rows, 66 decisions, 57 in the review queue |
 | Genie | 5 business questions answered with the SQL shown |
