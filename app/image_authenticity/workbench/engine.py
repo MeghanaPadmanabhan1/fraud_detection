@@ -357,7 +357,7 @@ def _s4(claim, ctx, cfg, img, raw, meta, ov, sr):
                 continue
             sc = 1.0 / (1.0 + math.exp(-llr))
             ev = {"llr": round(llr, 3), "advisory": True, "paper": "Cozzolino et al., CVPRW 2024"}
-            if llr > 0:       # the authors' operating point; advisory, so it can raise a look but never a firm call
+            if llr > 0:       # the authors' operating point. Scored amber, never red; but amber adds to the combined confidence, so with another warning sign it can still tip a claim over the 0.75 line
                 fs.append(Finding("s4", name, "amber",
                                   f"{name} rates this photo as likely AI-generated (log-likelihood ratio {llr:+.1f}). "
                                   "Treat as a hint: on our test it flagged about 3 in 10 AI images, and also 4 of 53 real device photos.",

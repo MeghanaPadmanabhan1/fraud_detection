@@ -21,7 +21,7 @@ Every claim passes through the same eight steps. Each step has several interchan
 
 - **In app, default**: Runs in the default setup
 - **In app, option**: Runs in the app when selected
-- **In app, advisory**: Runs in the app as a hint only; cannot decide a claim
+- **In app, advisory**: Runs in the app as a hint: never a "problem" by itself, but its score adds to the combined confidence
 - **Tested, not in app**: Run on our data, left out on the evidence
 - **Licence blocks use**: Licence limits use to non-profit; not run
 - **Not yet tried**: Published, not run on our data
@@ -200,7 +200,7 @@ Links resolve, except publisher DOIs (IEEE, ACM) that block automated checks. Th
 | We tested | Result | What we did |
 |---|---|---|
 | Is our port faithful to the authors' code? | Same 0.793 AUC on 84 images. Largest score difference 0.0001 | Ported as published |
-| Against 53 real device photos | 0.66 AUC overall, 0.56 on Gemini images. 15 of 52 AI images flagged, and 4 of 53 real photos flagged | Advisory only: can raise a look, cannot decide a claim |
+| Against 53 real device photos | 0.66 AUC overall, 0.56 on Gemini images. 15 of 52 AI images flagged, and 4 of 53 real photos flagged | Hint: its score adds to the combined confidence. With another warning sign (such as stripped photo details), a score of about 0.73 or more can tip a claim to likely fraud |
 | Our 66 claims | 0 of 14 genuine flagged. None of the 8 AI-generated claims flagged | No verdict changes on this set |
 | Speed through the app | Median 1.1 s per image | Always-on endpoint |
 

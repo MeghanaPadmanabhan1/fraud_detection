@@ -2,7 +2,7 @@
 
 **What it is.** The `clipdet_latent10k_plus` model from Cozzolino, Poggi, Corvi, Niessner and Verdoliva, *Raising the Bar of AI-generated Image Detection with CLIP* (CVPR Workshops 2024). A frozen OpenCLIP ViT-L/14 backbone (LAION CommonPool weights, MIT) with the final projection removed and a single linear layer on top (1024 to 1). The output is a log-likelihood ratio (LLR); above 0 means "synthetic". Authors' code: Apache-2.0. Not trained by us.
 
-**How it is served.** Registered as `image_authenticity.workbench.clip_detector` (version 1) and served on the always-on Model Serving endpoint `image-authenticity-clipdet` (CPU, scale-to-zero off). Backbone weights are stored in 16-bit and cast back to 32-bit on load. The app calls it through `app/` (`models.clipdet_remote`), as an advisory hint: it can raise "needs a look" but can never produce a firm "likely fraud" on its own.
+**How it is served.** Registered as `image_authenticity.workbench.clip_detector` (version 1) and served on the always-on Model Serving endpoint `image-authenticity-clipdet` (CPU, scale-to-zero off). Backbone weights are stored in 16-bit and cast back to 32-bit on load. The app calls it through `app/` (`models.clipdet_remote`), as an advisory hint: it never produces a red "problem" finding by itself, but its score adds to the combined confidence, so together with another warning sign it can tip a claim to "likely fraud" (measured below, section 6).
 
 ## 1. Is the port faithful?
 Same 84 held-out images (52 AI-made, 32 real) that we scored earlier with the authors' own code on a laptop.
@@ -54,3 +54,15 @@ Through the app's client, median 1.13 s per image, 95th percentile 1.57 s (resiz
 ## 5. What this does and does not show
 - It is a real, working, independently published detector, ported faithfully and running live in the app.
 - Its value is as an extra, independent hint. On our own data it did not catch the AI-generated claims, and it should not be described as detecting AI images reliably. Research benchmarks report the same instability across generators (see the app's "Methods and research" page).
+
+## 6. How the hint combines with other findings (measured)
+One photo with its camera details stripped (an amber finding that is common on forwarded photos), run through the engine with the CLIP detector as the only AI check. The detector's score is the sigmoid of its log-likelihood ratio (LLR).
+
+| CLIP LLR (score) | Verdict | Confidence |
+|---|---|---|
+| +0.3 (0.57) | needs a human look | 0.69 |
+| +1.0 (0.73) | **likely fraud** | 0.80 |
+| +2.0 (0.88) | **likely fraud** | 0.81 |
+| +3.0 (0.95) | **likely fraud** | 0.84 |
+
+The "likely fraud" line is a confidence of 0.75. On its own, an amber CLIP finding can never reach it, but combined with one other amber finding a score of about 0.73 or more can. On our 66 test claims this changes no verdicts (the 8 claims it flags were already flagged). On a new upload it can.
