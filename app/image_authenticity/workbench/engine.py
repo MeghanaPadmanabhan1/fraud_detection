@@ -17,7 +17,7 @@ import numpy as np
 from ..core import build
 from ..detectors import copy_move as _cm
 from ..detectors import _util
-from . import checks
+from . import checks, webreuse
 from .catalog import STAGE_BY_ID, STAGES, VLMS, option_label
 
 SEV_RANK = {"red": 3, "amber": 2, "green": 1, "info": 0}
@@ -83,6 +83,7 @@ class EngineContext:
     ocr: Optional[Callable] = None                 # (claim_id, engine, receipt_bytes) -> dict|None
     explain: Optional[Callable] = None             # (endpoint, prompt) -> dict|None
     sscd: Optional[Callable] = None                # img_bgr -> 512-d vector | None (Model Serving endpoint)
+    web: Optional[Callable] = None                 # (provider, image_bytes) -> webreuse.search() result; default is the real call
 
 
 _DET = {}
@@ -166,9 +167,33 @@ def _s1(claim, ctx, cfg, img, raw, meta, ov):
     return fs, max((f.score for f in fs if f.score is not None), default=0.03)
 
 
+def _s2_web(claim, ctx, tech, label, raw):
+    """Reverse image lookup on the open web (TinEye or Google). Advisory: a match is amber, never red, because
+    stock, manufacturer and news photos also appear online."""
+    r = (ctx.web or webreuse.search)(tech, raw)
+    if not r["configured"]:
+        return [Finding("s2", label, "info", f"{webreuse.PROVIDERS[tech]['label']} is selected but no licence key is set "
+                        f"({webreuse.PROVIDERS[tech]['env']}), so no web lookup was made.", None, 0.03,
+                        {"unavailable": True, "not_configured": True})], 0.03
+    if not r["ok"]:
+        return [Finding("s2", label, "info", f"{webreuse.PROVIDERS[tech]['label']} did not answer ({r['error']}); no web lookup result.",
+                        None, 0.03, {"unavailable": True})], 0.03
+    if r["matches"]:
+        top = r["matches"][0]
+        where = top.get("page") or top.get("url") or "an online page"
+        ev = {"web_matches": r["matches"][:5], "provider": tech, "match_count": len(r["matches"])}
+        return [Finding("s2", label, "amber",
+                        f"This photo, or a close copy, was found online ({len(r['matches'])} match(es); first: {where}). "
+                        f"It may be a reused or stock photo.", "shallowfake", 0.7, ev)], 0.7
+    return [Finding("s2", label, "green", f"{webreuse.PROVIDERS[tech]['label']} found no copy of this photo online.", None, 0.03,
+                    {"provider": tech, "match_count": 0})], 0.03
+
+
 def _s2(claim, ctx, cfg, img, raw, meta, ov):
     p, tech = cfg["params"], cfg["tech"]
     label = option_label("s2", tech)
+    if tech in webreuse.PROVIDERS:
+        return _s2_web(claim, ctx, tech, label, raw)
     prior = ctx.index.prior(claim)
     best, best_sim, detail = None, 0.0, ""
     if tech in ("phash", "dhash"):

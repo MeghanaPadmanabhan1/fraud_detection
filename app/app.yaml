@@ -14,3 +14,10 @@ env:
     value: fraud-workbench-db
   - name: LAKEBASE_DB
     value: fraud_ops
+  # Reverse image lookup on the open web (Stage 2 options "TinEye" and "Google Cloud Vision Web Detection").
+  # Leave both commented out and the options stay inert. To switch one on, store the customer's licence key as a
+  # Databricks secret, add it as an app resource of type "secret", and uncomment the matching lines below.
+  # - name: TINEYE_API_KEY
+  #   valueFrom: tineye-key
+  # - name: GOOGLE_VISION_API_KEY
+  #   valueFrom: google-vision-key

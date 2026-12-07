@@ -44,8 +44,13 @@ STAGES = [
                       "Neural descriptor; survives crops, screenshots, re-photos. Vectors are precomputed in the index; "
                       "new photos need torch + weights."),
                  _opt("opensearch", "Legacy OpenSearch index", False, "Comparator only — not connected."),
-                 _opt("google_web", "Google Web Detection API (web reuse)", False,
-                      "External, async path; not connected in the prototype.")],
+                 _opt("tineye", "TinEye reverse image search (web reuse)", True,
+                      "Looks for the photo on the open web. Needs the customer's TinEye licence key (TINEYE_API_KEY). "
+                      "Sends the claim photo to TinEye, so run a privacy review first. Without a key it does nothing."),
+                 _opt("google_web", "Google Cloud Vision Web Detection (web reuse)", True,
+                      "Looks for the photo on the open web. Needs the customer's Google Cloud Vision key "
+                      "(GOOGLE_VISION_API_KEY). Sends the claim photo to Google, so run a privacy review first. "
+                      "Without a key it does nothing.")],
      "params": {"phash_max": 10, "dhash_max": 10, "orb_min_inliers": 25, "embed_min_cos": 0.96, "sscd_min_cos": 0.60}},
     {"id": "s3", "num": 3, "name": "Pixel forensics", "question": "Was this photo edited?",
      "path": "sync (trio) / async (full)", "budget": "2–5 s / 10–30 s", "mode": "multi",
