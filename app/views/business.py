@@ -1,4 +1,5 @@
 """Business view: the outcome in the buyer's terms, read from the Lakeflow gold tables."""
+import os
 import pandas as pd
 import streamlit as st
 
@@ -52,11 +53,12 @@ view = s.rename(columns={"family": "Family", "fraud_type": "Type", "claims": "Cl
 st.dataframe(view, hide_index=True, use_container_width=True,
              column_config={"Flag rate": st.column_config.ProgressColumn(min_value=0, max_value=1, format="%.0f%%")})
 
+QUEUE_TABLE = os.environ.get("WB_QUEUE_TABLE", "fraud_lakebase.public.review_queue")
 st.markdown("#### Review queue (served from Lakebase)")
 st.caption("The strongest cases first. This table is synced from the Lakeflow gold table into Lakebase for the live queue.")
 try:
     q = B.sql("SELECT queue_rank, claim_id, device_claimed, claim_value, verdict, confidence, top_check "
-              "FROM fraud_lakebase.public.review_queue ORDER BY queue_rank LIMIT 10")
+              f"FROM {QUEUE_TABLE} ORDER BY queue_rank LIMIT 10")
     st.dataframe(q.rename(columns={"queue_rank": "#", "claim_id": "Claim", "device_claimed": "Device",
                                    "claim_value": "Value $", "verdict": "Verdict", "confidence": "Conf.",
                                    "top_check": "Top check"}), hide_index=True, use_container_width=True)

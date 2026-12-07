@@ -14,3 +14,7 @@ env:
     value: fraud-workbench-db
   - name: LAKEBASE_DB
     value: fraud_ops
+  # Where the Business page reads the synced review queue. Default is the Lakebase catalog "fraud_lakebase".
+  # Set to image_authenticity.lakeflow.review_queue_serving if you cannot create a catalog.
+  # - name: WB_QUEUE_TABLE
+  #   value: image_authenticity.lakeflow.review_queue_serving
