@@ -374,3 +374,16 @@ def ghost_overlay(img_bgr, qualities=range(55, 100, 5)):
     arg = np.argmin(np.stack(stack), axis=0)
     vals, counts = np.unique(arg, return_counts=True)
     return (arg != vals[np.argmax(counts)]).astype(np.float32)
+
+
+# ----------------------------------------------------------------- photo triage (quality)
+def photo_quality(img_bgr) -> dict:
+    """Cheap quality measures on a fixed-size copy so scores do not depend on the file's resolution.
+    sharpness: variance of the Laplacian (low = blurry). brightness: mean grey level 0-255.
+    clipped_dark / clipped_bright: share of pixels at the extremes. min_side: shortest side in pixels."""
+    h, w = img_bgr.shape[:2]
+    k = 512 / max(h, w)
+    small = cv2.resize(img_bgr, None, fx=k, fy=k, interpolation=cv2.INTER_AREA) if k < 1 else img_bgr
+    g = cv2.cvtColor(small, cv2.COLOR_BGR2GRAY)
+    return {"sharpness": float(cv2.Laplacian(g, cv2.CV_64F).var()), "brightness": float(g.mean()),
+            "clipped_dark": float((g < 8).mean()), "clipped_bright": float((g > 247).mean()), "min_side": int(min(h, w))}

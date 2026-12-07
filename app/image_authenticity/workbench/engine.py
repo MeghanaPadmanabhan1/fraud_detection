@@ -83,6 +83,7 @@ class EngineContext:
     ocr: Optional[Callable] = None                 # (claim_id, engine, receipt_bytes) -> dict|None
     explain: Optional[Callable] = None             # (endpoint, prompt) -> dict|None
     sscd: Optional[Callable] = None                # img_bgr -> 512-d vector | None (Model Serving endpoint)
+    triage: Optional[Callable] = None              # (claim_id, endpoint, img_bgr) -> {object_type, matches_claim, background_suspicious, ...}|None
 
 
 _DET = {}
@@ -110,10 +111,61 @@ def _days(a, b):
 
 # ======================================================================= stages
 def _s0(claim, ctx, cfg, img, raw, meta, ov):
-    tech = cfg["tech"]
-    return [Finding("s0", option_label("s0", tech), "info",
-                    f"Submitted via {claim.get('channel', 'upload').replace('_', ' ')} (native upload) — no capture-time "
-                    "signature, so provenance relies on the metadata checks in stage 1.")], None
+    tech, p = cfg["tech"], cfg["params"]
+    if tech == "native_upload":
+        return [Finding("s0", option_label("s0", tech), "info",
+                        f"Submitted via {claim.get('channel', 'upload').replace('_', ' ')} (native upload) — no capture-time "
+                        "signature, so provenance relies on the metadata checks in stage 1.")], None
+    return _triage(claim, ctx, cfg, img, tech, p)
+
+
+def _triage(claim, ctx, cfg, img, tech, p):
+    """Photo triage: is the photo usable, and is it of the right kind of thing? Quality problems say "ask for a new
+    photo"; a wrong object says "a person should look". Both can stop the expensive checks (see run_claim)."""
+    label = option_label("s0", tech)
+    q = checks.photo_quality(img)
+    fs, bad = [], []
+    if q["sharpness"] < p["sharpness_min"]:
+        bad.append(f"too blurry (sharpness {q['sharpness']:.0f}, needs {p['sharpness_min']:.0f})")
+    if q["brightness"] < p["brightness_min"]:
+        bad.append(f"too dark (average brightness {q['brightness']:.0f})")
+    if q["brightness"] > p["brightness_max"]:
+        bad.append(f"overexposed (average brightness {q['brightness']:.0f})")
+    if q["min_side"] < p["min_side"]:
+        bad.append(f"too small ({q['min_side']} px on the short side, needs {p['min_side']})")
+    if bad:
+        fs.append(Finding("s0", label, "amber", "Photo quality: " + "; ".join(bad) + ". Ask the claimant for a clearer photo.",
+                          None, 0.5, dict(q, triage_fail="quality")))
+    else:
+        fs.append(Finding("s0", label, "green", f"Photo quality is fine (sharpness {q['sharpness']:.0f}, brightness "
+                          f"{q['brightness']:.0f}, {q['min_side']} px).", None, 0.03, dict(q)))
+    if tech == "triage_full":
+        r = ctx.triage(claim["claim_id"], p["endpoint"], img) if ctx.triage else None
+        if not r or r.get("error"):
+            fs.append(Finding("s0", label + " (object and background)", "info",
+                              "Object and background check did not run (vision model unavailable).", None, 0.03,
+                              {"unavailable": True}))
+        else:
+            obj = r.get("object_type")
+            if r.get("matches_claim") is False:
+                fs.append(Finding("s0", label + " (object)", "amber",
+                                  f"The photo shows {obj or 'a different kind of object'}, but the claim is for "
+                                  f"{claim['device_claimed']}.", "shallowfake", 0.6,
+                                  {"object_type": obj, "triage_fail": "wrong_object"}))
+            else:
+                fs.append(Finding("s0", label + " (object)", "green" if r.get("matches_claim") else "info",
+                                  f"The photo shows {obj or 'an object'}"
+                                  + (f", which fits the claim ({claim['device_claimed']})." if r.get("matches_claim") else "."),
+                                  None, 0.03, {"object_type": obj}))
+            bg = float(r.get("background_suspicious") or 0)
+            note = r.get("background_note") or "no detail given"
+            if bg >= p["background_amber"]:
+                fs.append(Finding("s0", label + " (background)", "amber", f"The background looks unusual: {note}.",
+                                  "shallowfake", min(0.6, bg), {"background_suspicious": bg}))
+            else:
+                fs.append(Finding("s0", label + " (background)", "info", f"Background looks ordinary ({note}).", None, 0.03,
+                                  {"background_suspicious": bg}))
+    return fs, max((f.score for f in fs if f.score is not None), default=None)
 
 
 def _s1(claim, ctx, cfg, img, raw, meta, ov):
@@ -466,6 +518,7 @@ def run_claim(claim, image_bytes, receipt_bytes, config, ctx: EngineContext, wan
     meta = checks.read_metadata(image_bytes)
     ov = {} if want_overlays else None
     stages = []
+    gate_reason = gate_kind = None
     for st in STAGES:
         sid = st["id"]; cfg = config[sid]
         techs = cfg["tech"] if isinstance(cfg["tech"], list) else [cfg["tech"]]
@@ -473,6 +526,10 @@ def run_claim(claim, image_bytes, receipt_bytes, config, ctx: EngineContext, wan
         if not cfg.get("enabled", True) or (st["mode"] == "multi" and not techs):
             sr.status = "skipped"; stages.append(sr); continue
         if sid in ("s6", "s7"):
+            stages.append(sr); continue
+        if gate_reason and sid in ("s1", "s2", "s3", "s4", "s5"):
+            sr.status = "skipped"
+            sr.findings = [Finding(sid, ", ".join(sr.techs), "info", f"Not run: the photo failed triage ({gate_reason}).")]
             stages.append(sr); continue
         t0 = time.perf_counter()
         try:
@@ -489,9 +546,17 @@ def run_claim(claim, image_bytes, receipt_bytes, config, ctx: EngineContext, wan
         sr.latency_ms += (time.perf_counter() - t0) * 1000
         sr.findings, sr.score, sr.severity = fs, score, _max_sev(fs)
         stages.append(sr)
+        if sid == "s0" and cfg["params"].get("gate"):
+            fail = next((f.evidence.get("triage_fail") for f in fs if f.evidence and f.evidence.get("triage_fail")), None)
+            if fail:
+                gate_reason = {"quality": "poor photo quality", "wrong_object": "wrong kind of object"}[fail]
+                gate_kind = fail
 
     p6 = config["s6"]["params"]
     verdict, conf, fams, route, reasons = decide(stages, p6)
+    if gate_reason:                                   # checks stopped early: say what happens next
+        route = ("Ask the claimant for a clearer photo (checks stopped early)" if gate_kind == "quality"
+                 else "Analyst review (checks stopped early: the photo is not of the claimed item)")
     s6 = next(s for s in stages if s.sid == "s6")
     explainer = p6.get("explainer", "template")
     expl = template_explanation(verdict, conf, fams, route, reasons, stages)

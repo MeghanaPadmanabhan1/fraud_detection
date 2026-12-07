@@ -232,6 +232,18 @@ def context(live_models: bool) -> EngineContext:
         live["vlm"][k] = r = dict(models.vlm_detect(ep, img, claim), cached=False)
         return r
 
+    def triage(cid, ep, img):
+        k = (cid, ep, "triage")
+        if k in live["vlm"]:
+            return live["vlm"][k]
+        if not live_models:
+            return None
+        claim = claims().set_index("claim_id").loc[cid].to_dict()
+        r = models.vlm_triage(ep, img, claim)
+        if not r.get("error"):
+            live["vlm"][k] = r
+        return r
+
     def ocr(cid, engine, receipt):
         k = (cid, engine)
         if k in oc and not oc[k].get("error"):
@@ -255,7 +267,7 @@ def context(live_models: bool) -> EngineContext:
         return r
 
     return EngineContext(index=reuse_index(), index_loader=lambda e: image(e.image_path),
-                         vlm=vlm, ocr=ocr, explain=explain, sscd=sscd_embed)
+                         vlm=vlm, ocr=ocr, explain=explain, sscd=sscd_embed, triage=triage)
 
 
 def upload_context(claim: dict, live_models: bool = True) -> EngineContext:
@@ -285,8 +297,19 @@ def upload_context(claim: dict, live_models: bool = True) -> EngineContext:
             ss["ocr"][k] = r
         return ss["ocr"][k]
 
+    def triage(cid, ep, img):
+        k = (cid, ep, "triage")
+        if k not in ss["vlm"]:
+            if not live_models:
+                return None
+            r = models.vlm_triage(ep, img, claim)
+            if r.get("error"):
+                return r
+            ss["vlm"][k] = r
+        return ss["vlm"][k]
+
     return EngineContext(index=reuse_index(), index_loader=lambda e: image(e.image_path), vlm=vlm, ocr=ocr,
-                         explain=None, sscd=sscd_embed)
+                         explain=None, sscd=sscd_embed, triage=triage)
 
 
 # ------------------------------------------------------------------ writes

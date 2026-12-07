@@ -121,3 +121,29 @@ def explain(endpoint, prompt):
                 "tokens": _tokens(resp)}
     except Exception as e:
         return {"text": None, "error": repr(e)[:300], "latency_ms": (time.perf_counter() - t0) * 1000, "tokens": 0}
+
+
+TRIAGE_PROMPT = ("You check a photo submitted with a device-damage insurance claim, before any fraud analysis. "
+                 "Respond with ONLY compact JSON: "
+                 '{"object_type": "what the main object is, in a few words", "matches_claim": true|false|null, '
+                 '"background_suspicious": 0.0-1.0, "background_note": "one short phrase about the setting"}. '
+                 "matches_claim is whether the main object is the kind of device the claim names (TV, laptop, phone...), "
+                 "null if you cannot tell. background_suspicious is how odd the setting looks for a real damage photo "
+                 "(studio backdrop, web-page or stock-photo look, watermark, mismatched lighting); 0 = ordinary.")
+
+
+def vlm_triage(endpoint, img_bgr, claim=None):
+    ctx = f"\n\nClaim: device claimed = {claim['device_claimed']}; damage = {claim['damage_described']}." if claim else ""
+    t0 = time.perf_counter()
+    try:
+        resp = fmapi_chat(endpoint, [{"role": "user", "content": [
+            {"type": "text", "text": TRIAGE_PROMPT + ctx},
+            {"type": "image_url", "image_url": {"url": _data_uri(img_bgr)}}]}], max_tokens=200)
+        p = _extract_json(first_message_content(resp))
+        mc = p.get("matches_claim")
+        return {"object_type": p.get("object_type"), "matches_claim": mc if isinstance(mc, bool) else None,
+                "background_suspicious": float(p.get("background_suspicious") or 0),
+                "background_note": p.get("background_note"), "latency_ms": (time.perf_counter() - t0) * 1000,
+                "tokens": _tokens(resp), "error": None}
+    except Exception as e:
+        return {"error": repr(e)[:300], "latency_ms": (time.perf_counter() - t0) * 1000, "tokens": 0}

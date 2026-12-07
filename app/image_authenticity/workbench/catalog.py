@@ -22,7 +22,14 @@ def _opt(key, label, available=True, note="", path=None):
 STAGES = [
     {"id": "s0", "num": 0, "name": "Capture", "question": "Was this photo taken cleanly?",
      "path": "sync", "budget": "< 1 s", "mode": "single", "default": "native_upload",
+     "params": {"gate": False, "sharpness_min": 25.0, "brightness_min": 15.0, "brightness_max": 242.0, "min_side": 400,
+                "background_amber": 0.7, "endpoint": "databricks-llama-4-maverick"},
      "options": [_opt("native_upload", "Native upload (web / app)"),
+                 _opt("triage_quality", "Photo triage: quality (blur, light, size)", True,
+                      "Cheap local checks, about 10 ms. With stop-early on, a blurry or tiny photo skips the other stages."),
+                 _opt("triage_full", "Photo triage: quality + object type + background", True,
+                      "Adds one vision-model call (about 3 s) that checks the photo shows the claimed kind of device and "
+                      "looks for an odd background. With stop-early on, a wrong object skips the other stages."),
                  _opt("c2pa_capture", "C2PA-signed controlled capture SDK", False,
                       "Requires the capture SDK in the claim channel.")]},
     {"id": "s1", "num": 1, "name": "Provenance & metadata",
