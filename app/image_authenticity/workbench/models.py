@@ -127,7 +127,9 @@ TRIAGE_PROMPT = ("You check a photo submitted with a device-damage insurance cla
                  "Respond with ONLY compact JSON: "
                  '{"object_type": "what the main object is, in a few words", "matches_claim": true|false|null, '
                  '"background_suspicious": 0.0-1.0, "background_note": "one short phrase about the setting"}. '
-                 "matches_claim is whether the main object is the kind of device the claim names (TV, laptop, phone...), "
+                 "matches_claim: is the main object the same KIND of device as the claim names? Compare the kind only "
+                 "(phone, tablet, laptop, TV, watch, camera...). Ignore brand, model, age, case and damage; any phone (smartphone or feature phone) counts as the same kind: a damaged Nokia "
+                 "phone matches a claim for a Huawei phone. Use false only for a different kind (a laptop for a phone claim), "
                  "null if you cannot tell. background_suspicious is how odd the setting looks for a real damage photo "
                  "(studio backdrop, web-page or stock-photo look, watermark, mismatched lighting); 0 = ordinary.")
 

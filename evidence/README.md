@@ -14,3 +14,4 @@ Every file here is real output captured from the e2 workspace, as text. Nothing 
 | `../ML_EXPERIMENT.md`, `../wb_data/ml_exp/*.md`, `../wb_data/ml_v1/results.md` | The detection experiments: SSCD vs pHash vs ORB, CLIP and SPAI detectors, combiner tests | scripts in `build/` |
 
 Data is synthetic claim records over public Wikimedia Commons photos. No customer data is used.
+| `16_photo_triage_vision_check.md` | Photo triage on the 66 claims: object-type prompt tuning, background hint, speed, quality limits | `build/test_photo_triage.py` |
