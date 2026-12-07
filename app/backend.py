@@ -233,12 +233,13 @@ def context(live_models: bool) -> EngineContext:
         return r
 
     def triage(cid, ep, img):
-        k = (cid, ep, "triage")
+        # The answer depends on which device the claim names, so that is part of the cache key.
+        claim = claims().set_index("claim_id").loc[cid].to_dict()
+        k = (cid, ep, "triage", str(claim.get("device_claimed")))
         if k in live["vlm"]:
             return live["vlm"][k]
         if not live_models:
             return None
-        claim = claims().set_index("claim_id").loc[cid].to_dict()
         r = models.vlm_triage(ep, img, claim)
         if not r.get("error"):
             live["vlm"][k] = r
@@ -298,7 +299,7 @@ def upload_context(claim: dict, live_models: bool = True) -> EngineContext:
         return ss["ocr"][k]
 
     def triage(cid, ep, img):
-        k = (cid, ep, "triage")
+        k = (cid, ep, "triage", str(claim.get("device_claimed")))   # same photo, different claimed device -> new answer
         if k not in ss["vlm"]:
             if not live_models:
                 return None
